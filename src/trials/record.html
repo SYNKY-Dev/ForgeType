@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; worker-src data:; media-src blob:; form-action 'none'; base-uri 'none'">
+<title>타건음과 입력 시각 · 3분 녹음기</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,'Malgun Gothic',sans-serif;letter-spacing:-.02em;word-break:keep-all;background:#f3f5f7;color:#17293c;margin:0}main{max-width:820px;padding:32px 18px;margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-weight:750;color:#1b5c58;font-size:14px;padding-bottom:18px}header span:last-child{color:#546377;font-variant-numeric:tabular-nums}section{border:1px solid #d8e1e5;background:white;box-shadow:0 6px 28px #14314808;padding:clamp(18px,4vw,36px);border-radius:22px}h1,h2{line-height:1.36;letter-spacing:-.04em;margin:0 0 14px}h1{font-size:clamp(26px,4vw,36px)}h2{font-size:21px}p{margin:.6em 0}.sub,footer,small{font-size:14px;color:#53687b}ol{padding-left:24px;margin:22px 0}li{padding:5px 0}button,a.button{font:inherit;font-weight:bold;display:inline-block;cursor:pointer;text-decoration:none;background:#067160;color:white;padding:12px 22px;border:0;border-radius:12px}button:hover,.button:hover{filter:brightness(.94)}button:disabled{opacity:.55;cursor:wait}button.ghost,a.ghost{background:#ecf1f6;color:#24415d}button:focus-visible,a:focus-visible{outline:3px solid #cb9213}small{display:block;margin:14px 0}.track{height:8px;background:#e4e9ee;border-radius:12px;overflow:hidden}#bar,#level{display:block;background:#098878;height:100%;width:0%}.label{font-weight:bold;color:#076758}#time{font-size:40px;line-height:1.35;font-variant-numeric:tabular-nums}#copy{font-size:clamp(22px,4.1vw,35px);line-height:1.52;margin:18px 0;min-height:68px;font-weight:720}textarea{width:100%;resize:none;font:inherit;font-size:20px;padding:13px;border-radius:12px;border:2px solid #97c9c4;background:#fafdfc;outline:none;line-height:1.5}textarea:focus{border-color:#008875}textarea:read-only{background:#f1f4f6;border-color:#d6dfe6}strong{color:#995103}.warn{padding:14px 16px;background:#fff6e7;color:#86450c;border-radius:12px;margin:14px 0}.meter{width:150px;height:6px}footer{margin-top:15px}audio{width:100%;margin-top:12px}#log{white-space:pre-wrap;font:inherit;font-size:15px}[hidden]{display:none!important}#phase{font-size:18px}summary{cursor:pointer}#miclabel{overflow-wrap:anywhere}#error:empty{display:none}
+select{font:inherit;display:block;width:100%;color:#17293c;border:1px solid #789899;padding:11px;border-radius:10px;margin:6px 0 14px;background:white}#preview{height:14px;margin:16px 0 8px}#signal{display:block;height:100%;width:0;background:#067160}#deviceName{overflow-wrap:anywhere}#check h1{font-size:27px}#prestatus{min-height:26px}#go,#begin{width:100%}#check .row{margin-top:16px}#begin{width:auto}#typing{scroll-margin-bottom:90px}@media(max-height:770px){main{padding:14px 16px}header{padding-bottom:10px}#active{padding:16px 24px}#time{font-size:32px}}
+#capture{font-size:14px;color:#076758;font-weight:650;font-variant-numeric:tabular-nums}
+#capture.paused{color:#995103}#quality{white-space:pre-line}#log{overflow-wrap:anywhere}
+#done .row{margin:18px 0}#done details{padding:9px 0}#done details a{color:#076758}
+@media(max-width:540px){#done a.button,#begin{width:100%;text-align:center}}
+.schedule{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;font-size:14px;text-align:center}
+.schedule>*{flex:1;min-width:76px;border-radius:8px;padding:7px 4px;color:#465f75;background:#eef3f7}
+.schedule b{flex:2;color:#075f56;background:#ddf5ef}
+#done details a{display:inline-block;margin:5px 8px 5px 0}#done .sub{margin-top:10px}#copy{overflow-wrap:anywhere}
+</style></head>
+<body><main><header><span>ForgeType &nbsp; / &nbsp; 0.9.0 비교 실험 · 녹음기 05</span><span id="status">마이크 꺼짐</span></header>
+<div id="error" class="warn" role="alert"></div>
+<section id="intro">
+<h1>타건음과 입력 시각을 함께 기록해요</h1>
+<p>A와 B에서 서로 다른 문장을 10개씩 입력하세요. 3분 뒤 녹음이 자동으로 끝납니다.</p>
+<div class="schedule"><span>대기 5초</span><b>A · 80초</b><span>휴식 10초</span><b>B · 80초</b><span>마무리 5초</span></div>
+<ol><li><b>방송과 통화를 끄고</b> 평소 위치에 실제 마이크를 놓으세요. 가상 마이크와 소음 억제, ForgeType 필터는 꺼 주세요. 다음 화면에서 입력 장치와 소리 크기를 확인할 수 있어요.</li>
+<li>한글 두벌식으로 바꾸세요. 처음 5초와 두 구간 사이 10초, 마지막 5초는 조용히 기다리세요.</li>
+<li>한 문장에 <b>입력 7초, 쉬기 1초</b>입니다. 한 번만 입력하고 손을 떼세요. 엔터나 클릭 없이 자동으로 넘어갑니다.</li>
+<li>읽어 주거나 붙여넣지 마세요. 틀려도 고치지 말고 그대로 두세요. 입력이 끝나면 손을 떼고 기다리세요.</li></ol>
+<div class="warn">이 탭의 예문 입력 칸에서만 키를 누른 시각을 기록합니다. 키 이름은 기록하지 않습니다. 실제로 쓴 20개 문장은 정답 파일로 따로 저장합니다. 예문 외의 내용이나 개인정보는 입력하지 마세요.</div>
+<button id="go">마이크 확인</button>
+<small>녹음과 입력 기록은 이 탭의 메모리에만 보관합니다. 서버 전송 없이 마지막에 직접 저장합니다.</small></section>
+<section id="check" hidden>
+<h1>먼저 “하나 둘 셋”이라고 말해 보세요</h1>
+<p>아직 녹음 전이에요. 실제 마이크를 선택한 뒤 말할 때 막대가 움직이는지 확인하세요. 소리가 감지되면 시작 버튼이 켜집니다. 이 단계의 소리는 저장하지 않습니다.</p>
+<label for="device" class="label">녹음할 마이크</label>
+<select id="device"></select>
+<div id="deviceName" class="sub"></div>
+<div class="track" id="preview"><i id="signal"></i></div><p id="prestatus" class="sub">입력 신호를 기다리는 중입니다.</p>
+<p>한글 두벌식으로 바꿔 주세요. 녹음을 시작하면 처음 5초는 조용히 기다리세요.</p>
+<div class="row"><button class="ghost" id="cancel">마이크 끄기</button><button id="begin" disabled>원음과 입력 시각 기록 시작</button></div>
+</section>
+<section id="active" hidden>
+<div class="row"><div><div class="label" id="phase"></div><div class="sub" id="hint"></div></div><b id="time">5초</b></div>
+<div class="track"><i id="bar"></i></div>
+<div id="copy"></div>
+<textarea id="typing" aria-label="화면에 나온 연습 문장 입력" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="120"></textarea>
+<div id="capture"></div>
+<div class="row"><small id="miclabel"></small><div class="track meter"><i id="level"></i></div></div>
+<div class="row"><span class="sub" id="total"></span><button class="ghost" id="stop">중지하고 녹음 버리기</button></div></section>
+<section id="done" hidden><h1>녹음이 끝났습니다</h1>
+<p id="quality"></p><audio id="player" controls></audio>
+<p>재생해서 타건음이 들리는지 확인한 뒤 두 파일을 저장하세요.</p>
+<div class="row"><a class="button" id="bundle" download="typing-05.zip">원음 + 입력 시각 ZIP 저장</a><a class="button ghost" id="key" download="answers-05-private.txt">정답 20개 저장</a></div>
+<p class="warn">필터 적용을 위해 원음과 시각이 든 ZIP만 먼저 보내세요. 정답은 따로 보관하세요. 원음과 시각, 정답은 모두 공개하지 마세요.</p>
+<details><summary>선택 사항 · 한쪽만 예시로 공개하는 원음 시험</summary>
+<p class="sub">각 ZIP에는 예시 10개의 소리와 실제 입력문, 시험 10개의 소리만 있습니다. 시험 정답과 입력 시각은 제외했습니다. 두 ZIP을 같은 평가자에게 함께 주면 양쪽 정답이 모두 보입니다.</p>
+<a id="ab" download="example-A-test-B.zip">A 예시 → B 시험</a><a id="ba" download="example-B-test-A.zip">B 예시 → A 시험</a></details>
+<details><summary>원음과 시각 개별 저장</summary><a id="wav" download="raw-05.wav">원음 WAV</a><a id="times" download="timing-05-private.csv">입력 시각 CSV</a></details>
+<details><summary>입력 확인 · 정답 파일 내용</summary><pre id="log"></pre></details>
+<p class="sub">다시 녹음하려면 먼저 필요한 파일을 저장한 뒤 새로 고침하세요. 페이지를 닫으면 저장하지 않은 내용은 사라집니다.</p></section>
+<footer>녹음 중에는 이 탭을 화면에 유지하세요. 다른 창으로 이동하면 입력 시각 기록이 멈추고 마이크 녹음은 계속됩니다.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const phrases=[
+ '창가에 화분을 뒀어','산책하러 나갈까','기차가 도착했어','햇살이 참 따뜻해','수박 한 조각 줄까',
+ '모자를 챙겨 줘','시계가 조금 빨라','가을에 여행 가자','우유가 다 떨어졌어','나중에 다시 보자',
+ '오늘 저녁은 카레야','공원에서 만날까','빗소리가 들려','연필을 깎아 놨어','우리 같이 걸을까',
+ '불을 잠깐 켜 줘','커피가 아직 뜨거워','다음 주에 영화 보자','토마토가 다 익었어','바다가 참 예쁘다'
+];
+const perHalf=10, slot=8, typingSeconds=7;
+const startOf=i=>(i<perHalf?5:95)+(i%perHalf)*slot;
+const labelOf=i=>(i<perHalf?'A':'B')+String(1+i%perHalf).padStart(2,'0');
+let ctx,stream,source,tap,quiet,watch,pcm,sr,n=0,phase='',running=false,token=0,answers=[],peaks=[],lastChunk=0;
+let startFrame=0, section=-1, graphOffsetMs=0, presses=[], counts=[], interrupted=new Set();
+function state(t){
+ if(t<5)return ['idle',0,5,-1];
+ if(t>=175)return ['end',175,180,-1];
+ if(t>=85&&t<95)return ['break',85,95,-1];
+ const i=t<85?Math.floor((t-5)/slot):perHalf+Math.floor((t-95)/slot);
+ const a=startOf(i), stop=a+typingSeconds;
+ return t<stop?['type',a,stop,i]:['rest',stop,a+slot,i];
+}
+function captureStatus(){
+ const label=$('capture');
+ const paused=section>=0 && (document.activeElement!==$('typing')||document.hidden||!document.hasFocus());
+ label.className=paused?'paused':'';
+ label.textContent=section<0?'입력 시각 기록 대기 중':paused?'입력 시각 기록 멈춤 · 입력 칸을 다시 클릭하세요':
+   '● 입력 시각 기록 중　 이번 구간 '+counts[section]+'회 · 전체 '+presses.length+'회';
+}
+function noteFocus(){
+ if(!running||section<0)return;
+ if(document.activeElement!==$('typing')||document.hidden||!document.hasFocus())interrupted.add(section);
+ captureStatus();
+}
+function markPress(event){
+ if(!running||section<0||!event.isTrusted||event.repeat||event.ctrlKey||event.altKey||event.metaKey)return;
+ const field=$('typing');
+ if(field.readOnly||document.activeElement!==field||document.hidden||!document.hasFocus())return;
+ // The graph clock advances in blocks. Use one offset per prompt so fast
+ // presses retain their DOM intervals even within the same audio quantum.
+ const observed=ctx.currentTime*1000-performance.now();
+ if(Math.abs(observed-graphOffsetMs)>20)graphOffsetMs=observed;
+ const estimate=Math.round((event.timeStamp+graphOffsetMs)*sr/1000)-startFrame;
+ const begin=startOf(section);
+ const end=begin+typingSeconds;
+ if(!Number.isSafeInteger(estimate)||estimate<begin*sr||estimate>=end*sr||ctx.state!=='running'){
+   interrupted.add(section);return;
+ }
+ const sample=Math.max(estimate,presses.at(-1)?.[2]??0);
+ // Keep IME keydowns. Composition updates are not additional physical presses.
+ presses.push([labelOf(section),++counts[section],sample,(sample*1000/sr).toFixed(3),((sample-begin*sr)*1000/sr).toFixed(3)]);
+ captureStatus();
+}
+function show(t){
+ const [kind,start,end,i]=state(t), uid=kind+i, field=$('typing');
+ if(phase!==uid){
+   section=-1;
+   if(!field.readOnly)field.blur();
+   if(phase.startsWith('type'))answers[Number(phase.slice(4))]=field.value.replace(/[\r\n]+/g,' ');
+   phase=uid;field.value='';field.readOnly=kind!=='type';
+   $('phase').textContent=kind==='idle'?'주변 소리 확인':kind==='break'?'A 완료 · B 준비':kind==='end'?'마무리':labelOf(i)+' / 10  ·  '+(kind==='type'?'한 번 입력':'잠깐 쉬기');
+   $('hint').textContent=field.readOnly?'말하거나 키를 누르지 마세요.':'다 썼으면 엔터를 누르지 말고 기다리세요.';
+   $('copy').textContent=kind==='type'?phrases[i]:kind==='rest'?'손을 떼고 기다리세요':kind==='break'?'잠시 쉬세요. 다음은 B 구간입니다.':'잠시 조용히 있어 주세요';
+   field.placeholder=field.readOnly?'자동으로 넘어갑니다':'여기에 입력하세요';
+   if(!field.readOnly){
+     section=i;
+     graphOffsetMs=ctx.currentTime*1000-performance.now();
+     field.focus();
+   }
+   captureStatus();
+ }
+ $('time').textContent=Math.ceil(end-t)+'초';
+ $('bar').style.width=100*(t-start)/(end-start)+'%';
+ $('total').textContent='전체 '+Math.floor(t)+' / 180초';
+}
+function closeInput(){
+ clearInterval(watch);
+ if(tap){
+    if(tap.port){tap.port.onmessage=null;tap.onprocessorerror=null;tap.port.close?.()}
+    else tap.onaudioprocess=null;
+    tap.disconnect();tap=null;
+ }
+ if(source){source.disconnect();source=null}
+ if(quiet){quiet.disconnect();quiet=null}
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ if(ctx){ctx.close().catch(()=>{});ctx=null}
+ $('status').textContent='마이크 꺼짐';
+}
+function abort(reason){
+ ++token;running=false;closeInput();pcm=null;answers=[];peaks=[];n=0;phase='';
+ section=-1;presses=[];counts=[];interrupted.clear();startFrame=0;$('capture').textContent='';
+ $('typing').value='';$('check').hidden=true;$('active').hidden=true;$('intro').hidden=false;$('go').disabled=false;$('error').textContent=reason;
+}
+function wavBytes(data,rate){
+ const head=new DataView(new ArrayBuffer(44));const str=(i,s)=>[...s].forEach((c,j)=>head.setUint8(i+j,c.charCodeAt(0)));
+ str(0,'RIFF');head.setUint32(4,36+data.byteLength,true);str(8,'WAVEfmt ');head.setUint32(16,16,true);head.setUint16(20,1,true);head.setUint16(22,1,true);head.setUint32(24,rate,true);head.setUint32(28,rate*2,true);head.setUint16(32,2,true);head.setUint16(34,16,true);str(36,'data');head.setUint32(40,data.byteLength,true);
+ const wav=new Uint8Array(44+data.byteLength);
+ wav.set(new Uint8Array(head.buffer));wav.set(new Uint8Array(data.buffer,data.byteOffset,data.byteLength),44);
+ return wav;
+}
+// Offline ZIP with fixed ASCII filenames and uncompressed entries.
+function trialZip(entries){
+ const table=Uint32Array.from({length:256},(_,c)=>{
+   for(let bit=0;bit<8;bit++)c=(c>>>1)^((c&1)?0xedb88320:0);
+   return c;
+ });
+ const files=[],directory=[],encoder=new TextEncoder();
+ let offset=0,directorySize=0;
+ for(const [name,data] of entries){
+   let crc=0xffffffff;
+   for(const b of data)crc=(crc>>>8)^table[(crc^b)&255];
+   const filename=encoder.encode(name);
+   const local=new DataView(new ArrayBuffer(30)),central=new DataView(new ArrayBuffer(46));
+   local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);
+   local.setUint16(12,33,true); // 1980-01-01, no local clock in the ZIP
+   local.setUint32(14,~crc,true);
+   local.setUint32(18,data.length,true);local.setUint32(22,data.length,true);
+   local.setUint16(26,filename.length,true);
+   central.setUint32(0,0x02014b50,true);central.setUint16(4,20,true);
+   new Uint8Array(central.buffer).set(new Uint8Array(local.buffer,4),6);
+   central.setUint32(42,offset,true);
+   files.push(local,filename,data);directory.push(central,filename);
+   offset+=local.byteLength+filename.length+data.length;
+   directorySize+=central.byteLength+filename.length;
+ }
+ const end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+ end.setUint32(12,directorySize,true);end.setUint32(16,offset,true);
+ return new Blob([...files,...directory,end],{type:'application/zip'});
+}
+function blindZip(example,first,second){
+ const reference=answers.slice(example,example+perHalf);
+ const text=reference.map((s,i)=>String(i+1).padStart(2,'0')+'  '+(s||'[미입력]')).join('\r\n');
+ return trialZip([['examples.wav',first],['examples.txt',new TextEncoder().encode(text+'\r\n')],['test.wav',second]]);
+}
+function finish(){
+ const fallback=!tap.port;
+ running=false;section=-1;closeInput();$('active').hidden=true;$('done').hidden=false;
+ const wav=wavBytes(pcm,sr);
+ const raw=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));
+ $('wav').href=raw;$('player').src=raw;
+ const header='section,press_index,wav_sample,wav_ms,section_ms';
+ const csv=new TextEncoder().encode([header,...presses.map(row=>row.join(',')),''].join('\r\n'));
+ $('times').href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ $('bundle').href=URL.createObjectURL(trialZip([['raw-05.wav',wav],['timing-05-private.csv',csv]]));
+ const half=i=>wavBytes(pcm.subarray(startOf(i)*sr,(startOf(i)+perHalf*slot)*sr),sr);
+ const a=half(0),b=half(perHalf);
+ $('ab').href=URL.createObjectURL(blindZip(0,a,b));
+ $('ba').href=URL.createObjectURL(blindZip(perHalf,b,a));
+ const key=phrases.map((p,i)=>labelOf(i)+'  '+(answers[i]||'[미입력]')).join('\r\n');
+ $('log').textContent=key.split('\r\n').map((line,i)=>line+(answers[i]!==phrases[i]?'  (예시와 다름)':'')).join('\n');
+ $('key').href=URL.createObjectURL(new Blob(['\uFEFF'+key+'\r\n'],{type:'text/plain;charset=utf-8'}));
+ const missing=phrases.filter((_,i)=>!answers[i]||!(peaks[i]>.0005)).length;
+ const warnings=[];
+ if(missing)warnings.push(missing+'개 문장이 비었거나 소리가 매우 작습니다.');
+ const incomplete=counts.flatMap((count,i)=>!count||interrupted.has(i)?[labelOf(i)]:[]);
+ if(incomplete.length)warnings.push('시각 기록이 없거나 중간에 끊긴 구간이 있습니다. '+incomplete.join(', '));
+ if(fallback)warnings.push('호환 모드로 녹음해 입력 시각 오차가 더 클 수 있습니다.');
+ $('quality').className=warnings.length?'warn':'';
+ $('quality').textContent=['모노 WAV · '+sr+' Hz · 180초','입력 시각 '+presses.length+'회 · A '+counts.slice(0,perHalf).filter(Boolean).length+'/10개 · B '+counts.slice(perHalf).filter(Boolean).length+'/10개',...warnings].join('\n');
+}
+function receive(block,firstFrame){
+ if(!running)return;
+ lastChunk=performance.now();
+ // The first message can include preview samples queued before the click.
+ if(!n&&firstFrame<startFrame){
+   block=block.subarray(startFrame-firstFrame);
+   if(!block.length)return;
+   firstFrame=startFrame;
+ }
+ if(!n)startFrame=firstFrame;
+ if(!Number.isSafeInteger(firstFrame)||firstFrame!==startFrame+n){
+   abort('오디오가 끊겨 입력 시각과 맞출 수 없습니다. 다른 앱을 닫고 다시 시도하세요.');return;
+ }
+ let max=0;
+ for(let j=0;j<block.length&&n<pcm.length;++j){
+    const sample=Math.max(-1,Math.min(1,block[j]));max=Math.max(max,Math.abs(sample));
+    pcm[n++]=Math.round(sample*32767);
+ }
+ const t=n/sr;
+ const limit=sr*12;
+ if(n>=limit && n-limit<block.length && !pcm.subarray(0,n).some(v=>v!==0)){
+    abort('녹음 시작 후 완전 무음이 계속되어 중단했습니다. 마이크와 음소거 상태를 확인해 주세요.');
+    return;
+ }
+ if(t>=180){finish();return}
+ show(t);
+ const [kind,,,i]=state(t);
+ if(kind==='type')peaks[i]=Math.max(peaks[i]||0,max);
+ $('level').style.width=Math.min(100,100*Math.sqrt(max))+'%';
+ $('level').style.background=max>.98?'#c24616':'#098878';
+}
+function beginRecording(){
+ if(!tap||running||$('begin').disabled)return;
+ startFrame=Math.round(ctx.currentTime*sr);
+ counts=Array(phrases.length).fill(0);
+ pcm=new Int16Array(sr*180);
+ $('check').hidden=true;$('active').hidden=false;$('status').textContent='● 마이크 녹음 중';
+ running=true;show(0);lastChunk=performance.now();
+}
+function explainFailure(err, stage){
+ const tag='  ['+stage+' · '+(err.name||'Error')+']';
+ if(err.message==='media')return '이 창에서는 마이크를 사용할 수 없어요. 파일을 저장한 뒤 탐색기에서 Chrome 또는 Edge로 직접 열어 주세요.  [마이크 API 미지원]';
+ if(err.message==='enhancement')return '음성 자동 보정을 끄지 못했습니다. 다른 마이크를 기본 입력으로 선택하거나 장치의 오디오 향상을 꺼 주세요.  [자동 음성 처리]';
+ if(stage==='입력 권한'){
+   switch(err.name){
+    case 'NotAllowedError':case 'SecurityError':return '이 창에서 마이크 접근이 차단됐습니다. 미리보기라면 파일을 저장해 Chrome 또는 Edge에서 직접 여세요. 브라우저의 마이크 권한과 Windows 설정의 개인 정보 및 보안 → 마이크 → 데스크톱 앱 권한을 확인해 주세요.'+tag;
+    case 'NotFoundError':case 'DevicesNotFoundError':return '연결된 마이크가 없습니다. Windows 소리 설정에서 입력 장치를 확인하고 다시 시도해 주세요.'+tag;
+    case 'NotReadableError':case 'TrackStartError':case 'AbortError':return '마이크를 열지 못했어요. 다른 앱이 장치를 단독 사용 중인지, USB 연결이 정상인지 확인하고 다시 시도해 주세요.'+tag;
+    case 'OverconstrainedError':return '선택한 입력 장치를 쓸 수 없습니다. 기본 마이크를 확인한 뒤 마이크 확인을 다시 눌러 주세요.'+tag;
+   }
+ }
+ if(stage==='녹음기 초기화')return '브라우저의 오디오 처리 기능을 시작할 수 없습니다. 다른 브라우저에서 HTML 파일을 직접 열어 주세요.'+tag;
+ return '오디오 연결이 중단됐습니다. 다시 시도해 주세요. 문제가 계속되면 아래 오류 코드를 알려 주세요.'+tag;
+}
+function initLevel(node,handle){
+ if(node.port)node.port.onmessage=event=>handle(event.data);
+ else node.onaudioprocess=event=>{
+   const data=event.inputBuffer.getChannelData(0);
+   // Legacy double buffer. Only the first block establishes the clock origin.
+   const firstFrame=n?startFrame+n:Math.round(event.playbackTime*sr)-2*data.length;
+   handle({data,firstFrame});
+ };
+}
+async function start(deviceId=''){
+ if(running)return;
+ const device=$('device');
+ $('begin').disabled=true;device.disabled=true;$('signal').style.width='0%';
+ $('prestatus').textContent='입력 신호를 기다리는 중입니다.';
+ if(ctx)closeInput();
+ const id=++token;
+ $('go').disabled=true;$('error').textContent='';$('status').textContent='마이크 권한 확인 중';
+ let stage='오디오 초기화';
+ try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error('media');
+    ctx=new AudioContext({sampleRate:48000});await ctx.resume();if(id!==token)return;
+    stage='입력 권한';
+    const mic=await navigator.mediaDevices.getUserMedia({audio:{...(deviceId?{deviceId:{exact:deviceId}}:{}),channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+    if(id!==token){mic.getTracks().forEach(t=>t.stop());return}
+    stage='입력 장치';
+    stream=mic;sr=ctx.sampleRate;
+    const track=stream.getAudioTracks()[0], prefs=track.getSettings();
+    if(prefs.echoCancellation||prefs.noiseSuppression||prefs.autoGainControl)throw Error('enhancement');
+    track.onended=()=>{if(id===token&&stream===mic)abort('마이크 연결이 끊겼습니다. 장치를 확인하고 다시 시작하세요.')};
+    $('miclabel').textContent=track.label||'마이크 입력';
+    let inputs=[];
+    try{inputs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId)}catch(_){}
+    if(id!==token)return;
+    device.replaceChildren();
+    for(const d of inputs)device.add(new Option(d.label||'마이크 '+(device.length+1),d.deviceId));
+    const activeID=prefs.deviceId||deviceId;
+    if(!inputs.some(d=>d.deviceId===activeID))device.add(new Option(track.label||'기본 마이크',activeID||''));
+    device.value=activeID||'';
+    $('deviceName').textContent='현재 입력 · '+(track.label||'기본 마이크');
+    const work=`class Recorder extends AudioWorkletProcessor{
+      constructor(){super();this.buf=new Float32Array(2048);this.k=0}
+      process(inputs){
+        const v=inputs[0]?.[0];
+        if(v)for(let i=0;i<v.length;i++){
+          if(this.k===0)this.firstFrame=currentFrame+i;
+          this.buf[this.k++]=v[i];
+          if(this.k===this.buf.length){
+            this.port.postMessage({data:this.buf,firstFrame:this.firstFrame});
+            this.k=0;
+          }
+        }
+        return true;
+      }
+    }registerProcessor('recorder',Recorder)`;
+    stage='녹음기 초기화';
+    const context=ctx;
+    let processor;
+    try{
+      // Embed the fixed module directly. A file:// page can reject blob:null worklet modules.
+      if(context.audioWorklet&&typeof AudioWorkletNode==='function'){
+        await context.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(work));
+        if(id!==token)return;
+        processor=new AudioWorkletNode(context,'recorder',{channelCount:1,channelCountMode:'explicit'});
+        processor.onprocessorerror=()=>{if(id===token&&tap===processor)abort('오디오 처리 중 오류가 발생했습니다. 다시 시작해 주세요. [처리기 오류]')};
+      }
+    }catch(error){
+      if(id!==token)return;
+      if(!context.createScriptProcessor)throw error;
+    }
+    if(id!==token)return;
+    tap=processor||context.createScriptProcessor(2048,1,1);
+    source=ctx.createMediaStreamSource(stream);
+    quiet=ctx.createGain();quiet.gain.value=0;
+    let held=0, audible=[], samplesSeen=0;
+    initLevel(tap,e=>{
+      if(id!==token||!stream)return;
+      if(running){receive(e.data,e.firstFrame);return}
+      lastChunk=performance.now();
+      let peak=0;
+      for(const s of e.data)peak=Math.max(peak,Math.abs(s));
+      held=Math.max(held*.85,peak);
+      samplesSeen+=e.data.length;
+      if(peak>.002)audible.push(samplesSeen);
+      while(audible.length && audible[0]<=samplesSeen-4*sr)audible.shift();
+      $('begin').disabled=audible.length<4;
+      $('signal').style.width=Math.min(100,Math.sqrt(held)*160)+'%';
+      $('signal').style.background=held>.98?'#c24616':'#067160';
+      $('prestatus').textContent=held>.98?'소리가 너무 큽니다. 입력 크기를 낮춰 보세요.':
+        !$('begin').disabled?'소리가 확인됐습니다. 이제 시작하세요.':
+        held===0?'무음입니다. 마이크의 음소거 스위치를 확인하거나 위 목록에서 다른 마이크를 선택하세요.':'신호가 약합니다. 마이크 가까이에서 하나 둘 셋이라고 말해 주세요.';
+    });
+    $('intro').hidden=true;$('check').hidden=false;$('status').textContent='마이크 확인 중 · 녹음 전';
+    device.disabled=inputs.length<2;lastChunk=performance.now();
+    source.connect(tap).connect(quiet).connect(ctx.destination);
+    watch=setInterval(()=>{if(performance.now()-lastChunk>4000)abort('마이크 신호가 중단됐습니다. 장치를 확인하고 다시 시작하세요.')},1000);
+ }catch(e){
+    if(id===token)abort(explainFailure(e,stage));
+ }
+}
+$('go').onclick=()=>start();
+$('cancel').onclick=()=>abort('');
+$('device').onchange=()=>start($('device').value);
+$('begin').onclick=beginRecording;
+$('stop').onclick=()=>abort('녹음을 중지하고 입력 내용을 비웠습니다.');
+$('typing').onkeydown=markPress;
+$('typing').onbeforeinput=e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')e.preventDefault()};
+$('typing').onfocus=$('typing').onblur=noteFocus;
+$('typing').onpaste=$('typing').ondrop=event=>event.preventDefault();
+window.addEventListener('blur',noteFocus);
+window.addEventListener('focus',noteFocus);
+document.addEventListener('visibilitychange',noteFocus);
+window.addEventListener('pagehide',()=>{if(running||ctx)abort('녹음이 중지됐습니다.')});
+</script></body></html>

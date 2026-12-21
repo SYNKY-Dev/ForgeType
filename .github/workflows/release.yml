@@ -1,0 +1,151 @@
+name: ForgeType release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: forgetype-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'SYNKY-Dev/ForgeType' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
+    runs-on: windows-2025
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      zip_sha: ${{ steps.package.outputs.zip_sha }}
+      exe_sha: ${{ steps.package.outputs.exe_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate the tag and recorder tests
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$') {
+            throw 'Expected a version tag'
+          }
+          node ./src/trials/test-recorder.cjs
+          if ($LASTEXITCODE) { throw 'Recorder test failed' }
+          node ./src/trials/test-recorder.cjs short
+          if ($LASTEXITCODE) { throw 'Short recorder test failed' }
+      - name: Verify and unpack OBS Studio for isolated tests
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/obsproject/obs-studio/releases/download/32.2.2/OBS-Studio-32.2.2-Windows-x64.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'obs.zip'
+          curl.exe --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' $url -o $zip
+          if ($LASTEXITCODE -or (Get-FileHash $zip).Hash -ne '4D6E40E3AB155F56B30DE517380566A206D74B63CDF5AD49AA596924768F97E1') {
+            throw 'Unexpected OBS Studio archive'
+          }
+          $dir = Join-Path $env:ProgramFiles 'obs-studio'
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          tar.exe -xf $zip -C $dir
+          if ($LASTEXITCODE) { throw 'Unpacking OBS failed' }
+          if (!(Test-Path "$env:WINDIR\Fonts\malgun.ttf")) {
+            Write-Warning 'Korean UI font missing on this runner'
+          }
+      - name: Compile and test the plugin and setup wizard
+        shell: pwsh
+        run: ./src/build.ps1 -Out "$PWD/build"
+      - name: Verify the installer and package the public ZIP
+        id: package
+        shell: pwsh
+        run: |
+          python ./tools/package.py ./build ./dist
+          if ($LASTEXITCODE) { throw 'Packaging failed' }
+          $zips = @(Get-ChildItem -LiteralPath ./dist -File)
+          if ($zips.Count -ne 1 -or $zips[0].Name -cnotmatch '^ForgeType-OBS-([0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?)\.zip$') {
+            throw 'Expected one versioned OBS ZIP'
+          }
+          $version = $Matches[1]
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and "v$version" -cne $env:GITHUB_REF_NAME) {
+            throw 'Tag and package version differ'
+          }
+          $zipHash = (Get-FileHash $zips[0].FullName).Hash.ToLowerInvariant()
+          $exeHash = (Get-FileHash "./build/package/ForgeType-Setup-$version.exe").Hash.ToLowerInvariant()
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "zip_sha=$zipHash" >> $env:GITHUB_OUTPUT
+          "exe_sha=$exeHash" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: obs-package
+          path: dist/ForgeType-OBS-*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'SYNKY-Dev/ForgeType'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: obs-package
+          path: dist
+      - name: Verify the build and publish as the Actions bot
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          ZIP_SHA: ${{ needs.build.outputs.zip_sha }}
+          EXE_SHA: ${{ needs.build.outputs.exe_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
+          [[ "$ZIP_SHA" =~ ^[a-f0-9]{64}$ && "$EXE_SHA" =~ ^[a-f0-9]{64}$ ]]
+          tag="v$VERSION"
+          [[ "$GITHUB_REF_NAME" == "$tag" ]]
+          repo="$GITHUB_REPOSITORY"
+          file="ForgeType-OBS-$VERSION.zip"
+          echo "$ZIP_SHA  dist/$file" | sha256sum --check
+          test "$(unzip -p "dist/$file" "ForgeType-Setup-$VERSION.exe" | sha256sum | cut -d' ' -f1)" = "$EXE_SHA"
+          test "$(gh api "repos/$repo/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$repo/compare/$GITHUB_SHA...main" --jq .behind_by)" = 0
+          gh api --paginate "repos/$repo/releases?per_page=100" --jq '.[].tag_name' > existing
+          if grep -Fxq "$tag" existing; then
+            echo "A release or draft already exists. Refusing to overwrite it." >&2
+            exit 1
+          fi
+          pre=false
+          if [[ "$VERSION" == *-* ]]; then pre=true; fi
+          cat > notes.md <<EOF
+          [ForgeType $VERSION 다운로드](https://github.com/$repo/releases/download/$tag/$file)
+
+          **Windows x64 · OBS Studio 32.2.2**
+          OBS를 종료하고 ZIP의 압축을 푼 뒤 시작하기.html을 열어 주세요. 설치기에서 방송용 마이크를 선택하고 약 2분 동안 키보드를 등록합니다.
+
+          코드 서명이 없는 설치기입니다. 목소리가 달라질 수 있고 실제 타건음과 입력 간격이 일부 남을 수 있습니다. 민감한 내용을 입력할 때는 모든 송출 마이크를 음소거하세요.
+
+          [사용법과 제거 방법](https://github.com/$repo/blob/$tag/README.md)
+
+          - ZIP SHA-256  $ZIP_SHA
+          - 설치기 SHA-256  $EXE_SHA
+          EOF
+          draft=$(gh api -X POST "repos/$repo/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+            -f name="ForgeType $VERSION · OBS 타건음 보호" -F body=@notes.md -F prerelease="$pre" -F draft=true)
+          id=$(jq -er 'select(.draft and .author.login == "github-actions[bot]") | .id' <<< "$draft")
+          curl --fail --silent --show-error --proto '=https' \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/zip' \
+            --data-binary "@dist/$file" -o /dev/null \
+            "https://uploads.github.com/repos/$repo/releases/$id/assets?name=$file"
+          verify() {
+            jq -e --arg file "$file" --arg tag "$tag" --arg sha "sha256:$ZIP_SHA" '
+              .tag_name == $tag and .author.login == "github-actions[bot]" and
+              (.assets | length) == 1 and .assets[0].name == $file and
+              .assets[0].state == "uploaded" and .assets[0].digest == $sha and
+              .assets[0].uploader.login == "github-actions[bot]"' > /dev/null
+          }
+          gh api "repos/$repo/releases/$id" | verify
+          test "$(gh api "repos/$repo/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          gh api -X PATCH "repos/$repo/releases/$id" -F draft=false -F prerelease="$pre" | verify
+          gh api "repos/$repo/releases/tags/$tag" | verify
