@@ -37,7 +37,7 @@ inline int choose(const Devices &items) {
         cfg.hwndParent=GetActiveWindow();
         cfg.dwFlags=TDF_USE_COMMAND_LINKS|TDF_ALLOW_DIALOG_CANCELLATION;
         cfg.dwCommonButtons=TDCBF_CANCEL_BUTTON;
-        cfg.pszWindowTitle=L"ForgeType  ·  OBS 적용";
+        cfg.pszWindowTitle=L"TypeForge  ·  OBS 적용";
         cfg.pszMainInstruction=L"방송에 사용하는 마이크를 골라 주세요";
         cfg.pszContent=L"선택한 마이크 한 곳에만 필터를 추가합니다. 나중에 OBS 도구 메뉴에서 다시 열 수 있습니다.";
         cfg.cButtons=UINT(buttons.size());cfg.pButtons=buttons.data();
@@ -46,7 +46,7 @@ inline int choose(const Devices &items) {
     if(lib)FreeLibrary(lib);
     if(SUCCEEDED(hr))return chosen>=100 ? chosen-100 : -1;
     for(unsigned i=0;i<items.size();++i) {
-        std::wstring ask=L"‘"+label(items[i])+L"’에 ForgeType을 적용할까요?\n\n‘아니요’를 누르면 다음 마이크를 확인합니다.";
+        std::wstring ask=L"‘"+label(items[i])+L"’에 TypeForge를 적용할까요?\n\n‘아니요’를 누르면 다음 마이크를 확인합니다.";
         int id=MessageBoxW(GetActiveWindow(),ask.c_str(),L"방송용 마이크 선택",MB_YESNOCANCEL|MB_ICONQUESTION);
         if(id==IDYES)return int(i);
         if(id!=IDNO)break;
@@ -90,7 +90,7 @@ inline Result attach(Picker pick=nullptr, bool(*allowed)()=nullptr) {
     }, &current);
     if (current != Result::Added) return current;
     auto *filter = obs_source_create_private("typing_privacy",
-        !std::strncmp(obs_get_locale(),"ko",2) ? "ForgeType" : "ForgeType", nullptr);
+        !std::strncmp(obs_get_locale(),"ko",2) ? "TypeForge" : "TypeForge", nullptr);
     if (!filter) return Result::Failed;
     bool ok = !obs_obj_invalid(filter);
     if (ok) {
@@ -121,9 +121,9 @@ inline void apply(void *) {
     if (result == Result::Added) save();
     const wchar_t *message;
     switch (result) {
-    case Result::Added: message = L"마이크 한 곳에 ForgeType을 적용했습니다.\n방송 전에 짧게 녹화해 확인하세요.\n\n오디오 믹서 → 마이크 → 필터 → ForgeType에서 학습과 입력 연동 상태를 확인하세요."; break;
-    case Result::Existing: message = L"이미 ForgeType이 있습니다. 기존 설정을 유지합니다.\n이전 버전 사용자는 마이크 필터의 ‘권장 설정 적용’으로 개인화 AI를 켤 수 있습니다."; break;
-    case Result::Disabled: message = L"기존 ForgeType이 꺼져 있습니다. 마이크 필터에서 켜세요."; break;
+    case Result::Added: message = L"마이크 한 곳에 TypeForge를 적용했습니다.\n방송 전에 짧게 녹화해 확인하세요.\n\n오디오 믹서 → 마이크 → 필터 → TypeForge에서 학습과 입력 연동 상태를 확인하세요."; break;
+    case Result::Existing: message = L"이미 TypeForge가 있습니다. 기존 설정을 유지합니다.\n이전 버전 사용자는 마이크 필터의 ‘권장 설정 적용’으로 개인화 AI를 켤 수 있습니다."; break;
+    case Result::Disabled: message = L"기존 TypeForge가 꺼져 있습니다. 마이크 필터에서 켜세요."; break;
     case Result::Conflict: message = L"KeyVeil이 이미 있습니다. 두 필터를 동시에 사용하지 마세요."; break;
     case Result::Ambiguous: message = L"OBS에서 마이크를 찾지 못했습니다.\n설정 → 오디오에서 마이크를 지정한 뒤 도구 메뉴에서 다시 적용하세요."; break;
     case Result::Unsupported: message = L"적용하지 않았습니다. 44.1 또는 48 kHz 모노·스테레오에서 사용할 수 있습니다."; break;
@@ -132,7 +132,7 @@ inline void apply(void *) {
     }
     blog(LOG_INFO, "[typing-privacy] quick setup %d", int(result));
     if (result != Result::Busy)
-        MessageBoxW(nullptr, message, L"ForgeType 0.14.0 Beta 1", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(nullptr, message, L"TypeForge 0.14.0 Beta 2", MB_OK | MB_ICONINFORMATION);
 }
 inline bool consume(const char *filename) {
     auto *file = os_fopen(filename, "r+b");
@@ -151,7 +151,7 @@ inline void connect() {
     if (auto add=api<decltype(&obs_frontend_add_event_callback)>("obs_frontend_add_event_callback"))
         add(event,nullptr);
     if (auto menu=api<decltype(&obs_frontend_add_tools_menu_item)>("obs_frontend_add_tools_menu_item"))
-        menu("ForgeType · 마이크에 적용 / Apply ForgeType", apply, nullptr);
+        menu("TypeForge · 마이크에 적용 / Apply TypeForge", apply, nullptr);
 }
 inline void disconnect() {
     if (auto remove=api<decltype(&obs_frontend_remove_event_callback)>("obs_frontend_remove_event_callback"))

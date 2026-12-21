@@ -60,7 +60,7 @@ inline bool wizard() {
         auto end=exe.find_last_of(L"\\/");
         if(end==std::wstring::npos) return false;
         exe.resize(end+1);
-        exe+=L"ForgeType-Keyboard-0140B1.exe";
+        exe+=L"TypeForge-Keyboard-0140B2.exe";
         Handle file(CreateFileW(exe.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,
                                 FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
         if(!verified(file.value,keyboardSHA)) return false;
@@ -92,7 +92,7 @@ class Link {
         auto last=exe.find_last_of(L"\\/");
         if (last==std::wstring::npos) return false;
         exe.resize(last+1);
-        exe+=L"ForgeType-Activity-0140B1.exe";
+        exe+=L"TypeForge-Activity-0140B2.exe";
         Handle file(CreateFileW(exe.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,
                                 FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
         if (!verified(file.value)) return false;

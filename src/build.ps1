@@ -55,22 +55,22 @@ try {
     if ($LASTEXITCODE) { throw 'Trial renderer compilation failed' }
     Copy-Item -LiteralPath 'trial-render.exe','package/source/trials/compare_trials.py','package/source/trials/record.html' -Destination 'package/trials'
     $hash = (Get-FileHash "$name.dll").Hash
-    $helper = 'ForgeType-Activity-0140B1.exe'
-    $keyboard = 'ForgeType-Keyboard-0140B1.exe'
+    $helper = 'TypeForge-Activity-0140B2.exe'
+    $keyboard = 'TypeForge-Keyboard-0140B2.exe'
     $keyboardHash = (Get-FileHash -LiteralPath $keyboard).Hash
     $activity = (Get-FileHash -LiteralPath $helper).Hash
     "internal static class Integrity { public const string Sha = ""$hash""; public const string Activity = ""$activity""; public const string Keyboard = ""$keyboardHash""; }" |
         Set-Content -Encoding ascii integrity.cs
-    & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /resource:typing-privacy.dll,plugin /resource:ForgeType-Keyboard-0140B1.exe,keyboard /resource:ForgeType-Activity-0140B1.exe,activity /out:ForgeType-Setup-0.14.0-beta.1.exe setup.cs integrity.cs
+    & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /resource:typing-privacy.dll,plugin /resource:TypeForge-Keyboard-0140B2.exe,keyboard /resource:TypeForge-Activity-0140B2.exe,activity /out:TypeForge-Setup-0.14.0-beta.2.exe setup.cs integrity.cs
     if ($LASTEXITCODE) { throw 'Setup compilation failed' }
-    $test = Start-Process -FilePath '.\ForgeType-Setup-0.14.0-beta.1.exe' -ArgumentList '--self-test' -WindowStyle Hidden -Wait -PassThru
+    $test = Start-Process -FilePath '.\TypeForge-Setup-0.14.0-beta.2.exe' -ArgumentList '--self-test' -WindowStyle Hidden -Wait -PassThru
     if ($test.ExitCode) { throw "Setup self-test failed ($($test.ExitCode))" }
     Write-Host 'Setup extraction, repeated setup, one-time request and unknown DLL/helper guards OK'
     Copy-Item "$name.dll",$helper,$keyboard "$pkg/bin/64bit"
-    Copy-Item 'ForgeType-Setup-0.14.0-beta.1.exe','ForgeType-Calls.exe',$keyboard -Destination package
+    Copy-Item 'TypeForge-Setup-0.14.0-beta.2.exe','TypeForge-Calls.exe',$keyboard -Destination package
     Copy-Item 'keyveil/LICENSE' 'package/KeyVeil-MIT.txt'
     Copy-Item 'keyveil/sounds.md' 'package/SOUNDS.txt'
-    Get-FileHash 'ForgeType-Setup-0.14.0-beta.1.exe','ForgeType-Calls.exe',$keyboard,$helper |
+    Get-FileHash 'TypeForge-Setup-0.14.0-beta.2.exe','TypeForge-Calls.exe',$keyboard,$helper |
         ForEach-Object { "$($_.Hash)  $(Split-Path -Leaf $_.Path)" } | Set-Content package/EXE-SHA256.txt
     "$((Get-FileHash 'package/trials/trial-render.exe').Hash)  trials/trial-render.exe" |
         Add-Content -Encoding ascii package/EXE-SHA256.txt
@@ -78,11 +78,11 @@ try {
     Copy-Item 'rnnoise-0.2/COPYING' 'package/RNNoise-LICENSE.txt'
     (Get-Content -Raw -Encoding utf8 'README.md').Replace('(TRAINING.md)', '(source/TRAINING.md)').Replace('(CALIBRATION.md)', '(source/CALIBRATION.md)') |
         Set-Content -Encoding utf8 'package/README.txt'
-    Set-Content "$pkg/data/locale/ko-KR.ini" 'Name="ForgeType (베타)"'
-    Set-Content "$pkg/data/locale/en-US.ini" 'Name="ForgeType (Beta)"'
+    Set-Content "$pkg/data/locale/ko-KR.ini" 'Name="TypeForge (베타)"'
+    Set-Content "$pkg/data/locale/en-US.ini" 'Name="TypeForge (Beta)"'
     (Get-FileHash "$name.dll").Hash | Set-Content package/SHA256.txt
-    Compress-Archive -Path 'package/*' -DestinationPath "ForgeType-win64-0.14.0-beta.1.zip"
-    Get-FileHash "ForgeType-win64-0.14.0-beta.1.zip"
+    Compress-Archive -Path 'package/*' -DestinationPath "TypeForge-win64-0.14.0-beta.2.zip"
+    Get-FileHash "TypeForge-win64-0.14.0-beta.2.zip"
 } finally {
     Pop-Location
 }

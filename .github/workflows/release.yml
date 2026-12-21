@@ -1,4 +1,4 @@
-name: ForgeType release
+name: TypeForge release
 on:
   push:
     tags: ['v*']
@@ -6,12 +6,12 @@ on:
 
 permissions: {}
 concurrency:
-  group: forgetype-release-${{ github.ref }}
+  group: typeforge-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
-    if: github.repository == 'SYNKY-Dev/ForgeType' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
+    if: github.repository == 'SYNKY-Dev/TypeForge' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
     runs-on: windows-2025
     timeout-minutes: 25
     permissions:
@@ -60,7 +60,7 @@ jobs:
           python ./tools/package.py ./build ./dist
           if ($LASTEXITCODE) { throw 'Packaging failed' }
           $zips = @(Get-ChildItem -LiteralPath ./dist -File)
-          if ($zips.Count -ne 1 -or $zips[0].Name -cnotmatch '^ForgeType-OBS-([0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?)\.zip$') {
+          if ($zips.Count -ne 1 -or $zips[0].Name -cnotmatch '^TypeForge-OBS-([0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?)\.zip$') {
             throw 'Expected one versioned OBS ZIP'
           }
           $version = $Matches[1]
@@ -68,21 +68,21 @@ jobs:
             throw 'Tag and package version differ'
           }
           $zipHash = (Get-FileHash $zips[0].FullName).Hash.ToLowerInvariant()
-          $exeHash = (Get-FileHash "./build/package/ForgeType-Setup-$version.exe").Hash.ToLowerInvariant()
+          $exeHash = (Get-FileHash "./build/package/TypeForge-Setup-$version.exe").Hash.ToLowerInvariant()
           "version=$version" >> $env:GITHUB_OUTPUT
           "zip_sha=$zipHash" >> $env:GITHUB_OUTPUT
           "exe_sha=$exeHash" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: obs-package
-          path: dist/ForgeType-OBS-*.zip
+          path: dist/TypeForge-OBS-*.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
 
   publish:
     needs: build
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'SYNKY-Dev/ForgeType'
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'SYNKY-Dev/TypeForge'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -106,9 +106,9 @@ jobs:
           tag="v$VERSION"
           [[ "$GITHUB_REF_NAME" == "$tag" ]]
           repo="$GITHUB_REPOSITORY"
-          file="ForgeType-OBS-$VERSION.zip"
+          file="TypeForge-OBS-$VERSION.zip"
           echo "$ZIP_SHA  dist/$file" | sha256sum --check
-          test "$(unzip -p "dist/$file" "ForgeType-Setup-$VERSION.exe" | sha256sum | cut -d' ' -f1)" = "$EXE_SHA"
+          test "$(unzip -p "dist/$file" "TypeForge-Setup-$VERSION.exe" | sha256sum | cut -d' ' -f1)" = "$EXE_SHA"
           test "$(gh api "repos/$repo/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
           test "$(gh api "repos/$repo/compare/$GITHUB_SHA...main" --jq .behind_by)" = 0
           gh api --paginate "repos/$repo/releases?per_page=100" --jq '.[].tag_name' > existing
@@ -119,12 +119,14 @@ jobs:
           pre=false
           if [[ "$VERSION" == *-* ]]; then pre=true; fi
           cat > notes.md <<EOF
-          [ForgeType $VERSION 다운로드](https://github.com/$repo/releases/download/$tag/$file)
+          [TypeForge $VERSION 다운로드](https://github.com/$repo/releases/download/$tag/$file)
 
           **Windows x64 · OBS Studio 32.2.2**
           OBS를 종료하고 ZIP의 압축을 푼 뒤 시작하기.html을 열어 주세요. 설치기에서 방송용 마이크를 선택하고 약 2분 동안 키보드를 등록합니다.
 
           코드 서명이 없는 설치기입니다. 목소리가 달라질 수 있고 실제 타건음과 입력 간격이 일부 남을 수 있습니다. 민감한 내용을 입력할 때는 모든 송출 마이크를 음소거하세요.
+
+          이전 베타에서 업데이트하면 등록한 키보드 음색과 입력 시각 연동 설정이 유지됩니다. 장면을 불러올 때 필터의 기본 이름만 TypeForge로 바뀌며 직접 지정한 이름은 유지됩니다.
 
           [사용법과 제거 방법](https://github.com/$repo/blob/$tag/README.md)
 
@@ -132,7 +134,7 @@ jobs:
           - 설치기 SHA-256  $EXE_SHA
           EOF
           draft=$(gh api -X POST "repos/$repo/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
-            -f name="ForgeType $VERSION · OBS 타건음 보호" -F body=@notes.md -F prerelease="$pre" -F draft=true)
+            -f name="TypeForge $VERSION · OBS 타건음 보호" -F body=@notes.md -F prerelease="$pre" -F draft=true)
           id=$(jq -er 'select(.draft and .author.login == "github-actions[bot]") | .id' <<< "$draft")
           curl --fail --silent --show-error --proto '=https' \
             -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/zip' \

@@ -135,12 +135,12 @@ def main():
     review.mkdir()
     html = ['<!doctype html><html lang="ko"><meta charset="utf-8">',
             '<meta name="viewport" content="width=device-width, initial-scale=1">',
-            '<title>ForgeType · 오프라인 비교</title>',
+            '<title>TypeForge · 오프라인 비교</title>',
             '<style>body{font:16px/1.6 system-ui;max-width:1050px;margin:2rem auto;'
             'padding:0 16px;color:#183040}section{display:flex;flex-wrap:wrap;gap:1rem;'
             'padding-bottom:16px;border-bottom:1px solid #ced8df}audio{display:block;'
             'height:42px;margin-top:8px}h2{font-size:19px}</style>',
-            '<h1>ForgeType 0.14.0</h1><p>평균 레벨은 구간별 RMS입니다. 음량을 맞추지 않았습니다. '
+            '<h1>TypeForge 0.14.0</h1><p>평균 레벨은 구간별 RMS입니다. 음량을 맞추지 않았습니다. '
             '개인 녹음이 들어 있는 폴더는 외부에 공유하지 마세요.</p>']
     conditions = [("raw", "원음")]
     conditions += ([("direct", "0.10.0 직접 연동"), ("extra", "0.11.0 추가 위장음"),

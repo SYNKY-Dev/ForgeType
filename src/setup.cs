@@ -8,12 +8,12 @@ using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("0.14.0.1")]
+[assembly: AssemblyVersion("0.14.0.2")]
 [assembly: AssemblyCompany("SYNKY")]
-[assembly: AssemblyTitle("ForgeType for OBS")]
-[assembly: AssemblyProduct("ForgeType for OBS")]
+[assembly: AssemblyTitle("TypeForge for OBS")]
+[assembly: AssemblyProduct("TypeForge for OBS")]
 internal static class Setup {
-    const string Title = "ForgeType 0.14.0 Beta 1  |  OBS 설치";
+    const string Title = "TypeForge 0.14.0 Beta 2  |  OBS 설치";
     static readonly string Root = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
     static string Digest(byte[] bytes) {
         using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-","");
@@ -48,7 +48,7 @@ internal static class Setup {
         byte[] content = Payload("plugin", Integrity.Sha);
         byte[] activity = Payload("activity", Integrity.Activity);
         string path = Destination(root);
-        string helper = Path.Combine(Path.GetDirectoryName(path), "ForgeType-Activity-0140B1.exe");
+        string helper = Path.Combine(Path.GetDirectoryName(path), "TypeForge-Activity-0140B2.exe");
         bool present = File.Exists(path);
         bool current = false;
         if (present) {
@@ -57,6 +57,7 @@ internal static class Setup {
             var hash = Digest(File.ReadAllBytes(path));
             current = hash == Integrity.Sha;
             if (!current &&
+                hash!="39559D4383BCA2F8CFFBEDB47DA1F42F2DC3CA58BDFBFC66103BFF674DFC875B" &&
                 hash!="FDBA90FBB09A5D8A066B8C9682BD4C59D242F318F71D17FCE181B3F1ECBE5E56" &&
                 hash!="9A8523CFF993B623C248A495028D4833C121B6B3B177D7FEDD5F67A966A409EA" &&
                 hash!="4D84F9511E9D86516AFACA457AB70CE6FB80412C2364C98AA8B730F151D76A34" &&
@@ -75,7 +76,7 @@ internal static class Setup {
                 hash!="311FECCCDE3D08D935D6D88C98F278F27FEAB687DF24996876B07B67F1BFE87B")
                 throw new IOException("알 수 없는 버전이 있습니다. 기존 파일을 유지했습니다. README의 수동 설치를 확인하세요.");
         }
-        string keyboard = Path.Combine(Path.GetDirectoryName(path),"ForgeType-Keyboard-0140B1.exe");
+        string keyboard = Path.Combine(Path.GetDirectoryName(path),"TypeForge-Keyboard-0140B2.exe");
         byte[] wizard = Payload("keyboard",Integrity.Keyboard);
         if (File.Exists(keyboard) && ((File.GetAttributes(keyboard) & FileAttributes.ReparsePoint)!=0 ||
             Digest(File.ReadAllBytes(keyboard))!=Integrity.Keyboard))
@@ -114,16 +115,16 @@ internal static class Setup {
         Install(root); Install(root); Request(root);
         if(Digest(File.ReadAllBytes(Destination(root)))!=Integrity.Sha) return 3;
         if(File.ReadAllText(Path.Combine(root,@"obs-studio\plugin_config\typing-privacy\attach-060.flag"))!="1") return 4;
-        var helper = Path.Combine(Path.GetDirectoryName(Destination(root)), "ForgeType-Activity-0140B1.exe");
+        var helper = Path.Combine(Path.GetDirectoryName(Destination(root)), "TypeForge-Activity-0140B2.exe");
         if (Digest(File.ReadAllBytes(helper))!=Integrity.Activity) return 7;
-        string keyboard=Path.Combine(Path.GetDirectoryName(helper),"ForgeType-Keyboard-0140B1.exe");
+        string keyboard=Path.Combine(Path.GetDirectoryName(helper),"TypeForge-Keyboard-0140B2.exe");
         if (Digest(File.ReadAllBytes(keyboard))!=Integrity.Keyboard) return 10;
         File.WriteAllText(keyboard,"preserve");
         try { Install(root); return 11; }
         catch (IOException) { if (File.ReadAllText(keyboard)!="preserve") return 12; }
         root=Path.Combine(Environment.CurrentDirectory,"test-"+Path.GetRandomFileName());
         Install(root);
-        helper=Path.Combine(Path.GetDirectoryName(Destination(root)), "ForgeType-Activity-0140B1.exe");
+        helper=Path.Combine(Path.GetDirectoryName(Destination(root)), "TypeForge-Activity-0140B2.exe");
         File.WriteAllText(helper,"preserve");
         try { Install(root); return 8; }
         catch (IOException) { if (File.ReadAllText(helper)!="preserve") return 9; }
@@ -188,7 +189,7 @@ internal static class Setup {
         Request(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
     }
     static int Teach() {
-        string app=Path.Combine(Root,@"obs-studio\plugins\typing-privacy\bin\64bit\ForgeType-Keyboard-0140B1.exe");
+        string app=Path.Combine(Root,@"obs-studio\plugins\typing-privacy\bin\64bit\TypeForge-Keyboard-0140B2.exe");
         using(var guard=File.Open(app,FileMode.Open,FileAccess.Read,FileShare.Read)) {
             if(Digest(File.ReadAllBytes(app))!=Integrity.Keyboard)
                 throw new IOException("학습 프로그램이 변경됐습니다. 원래 설치 파일로 다시 설치하세요.");
@@ -227,8 +228,8 @@ internal static class Setup {
             AutoScaleMode=AutoScaleMode.None;FormBorderStyle=FormBorderStyle.FixedDialog;
             MaximizeBox=false;MinimizeBox=true;BackColor=Color.White;ClientSize=new Size(654,530);
             var header=new Panel{BackColor=ink};header.SetBounds(0,0,654,56);Controls.Add(header);
-            AddLabel(header,"ForgeType    /    OBS Studio",28,15,400,32,17,Color.White,true);
-            AddLabel(header,"0.14.0   BETA  1",485,18,139,25,13,Color.FromArgb(166,237,206),true).TextAlign=ContentAlignment.TopRight;
+            AddLabel(header,"TypeForge    /    OBS Studio",28,15,400,32,17,Color.White,true);
+            AddLabel(header,"0.14.0   BETA  2",485,18,139,25,13,Color.FromArgb(166,237,206),true).TextAlign=ContentAlignment.TopRight;
             for(int i=0;i<3;i++){
                 tabs[i]=AddLabel(this,new[]{"1   설치","2   내 키보드 학습","3   OBS 적용"}[i],28+i*201,77,195,36,14,ink,true);
                 tabs[i].TextAlign=ContentAlignment.MiddleCenter;
@@ -259,7 +260,7 @@ internal static class Setup {
             caption.ForeColor=muted;
             if(n==0){
                 warning=preview?"":CheckSystem();
-                heading.Text="방송용 마이크에 ForgeType 설치하기";
+                heading.Text="방송용 마이크에 TypeForge 설치하기";
                 lead.Text="타건음은 줄이고 비슷한 위장음을 섞습니다. 목소리가 조금 달라질 수 있어요.\n설치 후 약 2분 동안 내 키보드 소리를 학습합니다.";
                 boxTitle.Text=warning==""?"OBS Studio 32.2.2  ·  설치 준비 완료":"설치 전에 확인해 주세요";
                 boxText.Text=warning==""?"설치 중 Windows가 허용 여부를 물을 수 있습니다.\n이전에 사용한 플러그인은 확인 후 백업합니다.\nWindows 기본 마이크와 디스코드 설정은 그대로 둡니다.":warning;
@@ -276,7 +277,7 @@ internal static class Setup {
                 heading.Text=learned==10?"학습 완료! 이제 OBS를 열어 보세요":learned==11?"개인화 AI를 저장했습니다":"이제 OBS에서 마이크를 확인하세요";
                 lead.Text="마이크가 하나면 OBS를 열 때 자동으로 적용합니다. 여러 개면 사용할 마이크를\n골라 주세요. 기존 필터가 있다면 설정을 유지합니다.";
                 boxText.Text="체크하면 OBS의 자동 모드에서 다른 앱의 키 누름에도 위장음을 냅니다.\n입력한 글자와 시각은 저장하지 않습니다. 간격은 일부 들릴 수 있어요.\n마이크 필터에서 언제든 끌 수 있습니다. 체크하지 않으면 소리로 감지합니다.";
-                caption.Text=(learned==11?"음색은 다음 학습에서 이어서 등록할 수 있어요. ":learned==10?"":"학습은 마이크 필터에서 다시 할 수 있어요. ")+"방송 전 짧게 녹화해 보세요.\n필터가 없으면 OBS의 ‘도구 → ForgeType · 마이크에 적용’을 누르세요.";
+                caption.Text=(learned==11?"음색은 다음 학습에서 이어서 등록할 수 있어요. ":learned==10?"":"학습은 마이크 필터에서 다시 할 수 있어요. ")+"방송 전 짧게 녹화해 보세요.\n필터가 없으면 OBS의 ‘도구 → TypeForge · 마이크에 적용’을 누르세요.";
                 other.Text="설정 저장하고 닫기";next.Text="설정 저장하고 OBS 열기";
             }
         }

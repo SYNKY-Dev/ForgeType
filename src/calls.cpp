@@ -187,7 +187,7 @@ void run() {
 const wchar_t *status(State s) {
     switch(s) {
     case Connecting: return L"연결을 확인하고 있습니다…";
-    case Running: return L"연결됨  ·  기본 마이크 → ForgeType → CABLE Input";
+    case Running: return L"연결됨  ·  기본 마이크 → TypeForge → CABLE Input";
     case BadSource: return L"Windows 기본 입력을 실제 마이크로 설정하세요.";
     case NoCable: return L"기본 VB-CABLE을 찾지 못했습니다. 아래 설치 안내를 확인하세요.";
     case FormatError: return L"마이크와 케이블 형식을 44.1 또는 48 kHz로 확인하세요.";
@@ -280,12 +280,12 @@ LRESULT CALLBACK window(HWND win,UINT msg,WPARAM wp,LPARAM lp) {
             rememberCalls=next && saved;
             if(started && !stop)setAssistance(rememberCalls);
             else SetWindowTextW(assist,rememberCalls ? L"입력 시각 직접 연동 끄기" : L"입력 시각 직접 연동 켜기");
-            if(!saved)MessageBoxW(win,L"설정을 저장하지 못했습니다. 지금은 연동을 껐습니다. 다시 시작할 때 설정을 확인하세요.",L"ForgeType",MB_ICONWARNING);
+            if(!saved)MessageBoxW(win,L"설정을 저장하지 못했습니다. 지금은 연동을 껐습니다. 다시 시작할 때 설정을 확인하세요.",L"TypeForge",MB_ICONWARNING);
         }
-        if (LOWORD(wp)==5 && !presence::wizard()) MessageBoxW(win,L"등록 프로그램을 확인하세요. ZIP을 모두 풀고 다시 시도하세요.",L"ForgeType",MB_ICONWARNING);
+        if (LOWORD(wp)==5 && !presence::wizard()) MessageBoxW(win,L"등록 프로그램을 확인하세요. ZIP을 모두 풀고 다시 시도하세요.",L"TypeForge",MB_ICONWARNING);
         if (LOWORD(wp)==6) {
             if(started && registered) erase=true;
-            else MessageBoxW(win,L"등록을 완료한 후 자동 보정을 켜고 통화 연결을 시작하세요.",L"ForgeType",MB_OK);
+            else MessageBoxW(win,L"등록을 완료한 후 자동 보정을 켜고 통화 연결을 시작하세요.",L"TypeForge",MB_OK);
         }
         if (LOWORD(wp)==3) ShellExecuteW(win,L"open",L"https://vb-audio.com/Cable/",nullptr,nullptr,SW_SHOWNORMAL);
         return 0;
@@ -349,7 +349,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR args,int) {
     if (*args) return wcsncmp(args,L"--self-test",11)==0 ? selfTest() : 4;
     HANDLE instanceLock=CreateMutexW(nullptr,FALSE,L"Local\\TypingPrivacyCalls060");
     if (!instanceLock || GetLastError()==ERROR_ALREADY_EXISTS) {
-        MessageBoxW(nullptr,L"이미 실행 중인 통화용 창을 확인하세요.",L"ForgeType",MB_OK);
+        MessageBoxW(nullptr,L"이미 실행 중인 통화용 창을 확인하세요.",L"TypeForge",MB_OK);
         return 1;
     }
     WNDCLASSW wc{};
@@ -359,7 +359,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR args,int) {
     wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);
     wc.lpfnWndProc=window;
     if(!RegisterClassW(&wc)) return 1;
-    auto win=CreateWindowW(wc.lpszClassName,L"ForgeType 0.14.0 Beta 1   |   디스코드 · 통화용",
+    auto win=CreateWindowW(wc.lpszClassName,L"TypeForge 0.14.0 Beta 2   |   디스코드 · 통화용",
         WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX|WS_VISIBLE,CW_USEDEFAULT,CW_USEDEFAULT,
         615,635,nullptr,nullptr,instance,nullptr);
     if(!win)return 1;

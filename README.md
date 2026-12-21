@@ -1,8 +1,8 @@
-# ForgeType
+# TypeForge
 
 OBS Studio로 방송할 때 마이크에 섞이는 키보드 소리로 입력 내용을 추측하기 어렵게 만드는 Windows용 오디오 필터입니다. 방송 전에 내 키보드 소리를 등록하면 PC에서 작은 AI 모델을 학습합니다. 방송 중에는 타건음으로 판단한 주파수 대역의 음량을 줄이고, 내 키보드와 비슷한 소리를 매번 새로 만들어 섞습니다.
 
-**[ForgeType 0.14.0 Beta 1 다운로드](https://github.com/SYNKY-Dev/ForgeType/releases/download/v0.14.0-beta.1/ForgeType-OBS-0.14.0-beta.1.zip)** · [릴리스와 파일 검증 안내](https://github.com/SYNKY-Dev/ForgeType/releases/tag/v0.14.0-beta.1)
+**[TypeForge 0.14.0 Beta 2 다운로드](https://github.com/SYNKY-Dev/TypeForge/releases/download/v0.14.0-beta.2/TypeForge-OBS-0.14.0-beta.2.zip)** · [릴리스와 파일 검증 안내](https://github.com/SYNKY-Dev/TypeForge/releases/tag/v0.14.0-beta.2)
 
 Windows x64에서 기본 경로에 설치한 **OBS Studio 32.2.2**를 지원합니다. 48 kHz 모노 또는 스테레오를 권장하며 44.1 kHz도 지원합니다. AI 구독이나 별도 계정이 필요 없습니다. 이 설치기는 OBS 마이크에만 적용합니다. Discord나 Windows 기본 마이크 설정은 바꾸지 않습니다.
 
@@ -11,12 +11,12 @@ Windows x64에서 기본 경로에 설치한 **OBS Studio 32.2.2**를 지원합�
 ## 처음 설치하기
 
 1. 방송과 녹화를 마치고 OBS를 종료합니다. 위의 **다운로드** 링크로 받은 ZIP의 압축을 풉니다. GitHub의 `Source code` 파일에는 설치기가 없습니다.
-2. `시작하기.html`을 열면 실제 설치 화면과 점검표를 볼 수 있습니다. `ForgeType-Setup-0.14.0-beta.1.exe`를 실행하고 **설치하고 다음으로**를 누릅니다. 코드 서명이 없는 베타입니다. 출처가 불확실하거나 경고가 나타나면 설치를 멈추고 [배포 페이지](https://github.com/SYNKY-Dev/ForgeType/releases/tag/v0.14.0-beta.1)에서 파일을 확인하세요.
+2. `시작하기.html`을 열면 실제 설치 화면과 점검표를 볼 수 있습니다. `TypeForge-Setup-0.14.0-beta.2.exe`를 실행하고 **설치하고 다음으로**를 누릅니다. 코드 서명이 없는 베타입니다. 출처가 불확실하거나 경고가 나타나면 설치를 멈추고 [배포 페이지](https://github.com/SYNKY-Dev/TypeForge/releases/tag/v0.14.0-beta.2)에서 파일을 확인하세요.
 3. **학습 창 열기**에서 방송에 쓸 마이크를 선택합니다. 음악을 끄고 **등록 시작**을 누르세요. 3초간 조용히 기다린 뒤 안내에 따라 약 2분간 말없이 예문을 입력하고 **저장 및 완료**를 누릅니다.
 4. 키를 누를 때마다 바로 반응하게 하려면 **입력 시각 직접 연동을 켜고 이 PC에서 기억하기**를 한 번 선택합니다. **설정 저장하고 OBS 열기**를 누르세요. 마이크가 하나면 자동으로 적용하고, 여러 개면 사용할 마이크를 물어봅니다.
-5. OBS의 **오디오 믹서 → 마이크 → 필터 → ForgeType**에서 **저장한 개인화 AI 적용 중**을 확인합니다. 직접 연동을 선택했다면 **연결됨**도 확인하세요.
+5. OBS의 **오디오 믹서 → 마이크 → 필터 → TypeForge**에서 **저장한 개인화 AI 적용 중**을 확인합니다. 직접 연동을 선택했다면 **연결됨**도 확인하세요.
 
-**필터가 보이지 않을 때**는 방송, 녹화, 리플레이 버퍼를 끄고 OBS의 **설정 → 오디오**에서 마이크를 확인한 뒤 **도구 → ForgeType · 마이크에 적용**을 선택하세요. 이전 베타를 쓰던 분은 기존 필터가 꺼져 있는지 살펴보고 **권장 설정 적용**으로 개인화 AI를 켤 수 있습니다. 기존 필터 이름은 그대로일 수 있습니다.
+**필터가 보이지 않을 때**는 방송, 녹화, 리플레이 버퍼를 끄고 OBS의 **설정 → 오디오**에서 마이크를 확인한 뒤 **도구 → TypeForge · 마이크에 적용**을 선택하세요. 이전 베타를 쓰던 분은 기존 필터가 꺼져 있는지 살펴보고 **권장 설정 적용**으로 개인화 AI를 켤 수 있습니다. 이전 버전의 기본 필터 이름은 장면을 불러올 때 TypeForge로 변경됩니다. 직접 지정한 이름과 필터 설정은 유지됩니다.
 
 ### 20초만 녹화해 보세요
 
@@ -38,7 +38,7 @@ Windows x64에서 기본 경로에 설치한 **OBS Studio 32.2.2**를 지원합�
 
 필터를 끄면 처리 전 마이크 소리가 나갑니다. 완전히 제거하려면 먼저 직접 연동을 끄고 필요에 따라 프로필을 지웁니다. 장면 모음별로 마이크에서 필터를 제거하고 OBS를 종료한 뒤, `%ProgramData%\obs-studio\plugins`에서 `typing-privacy` 폴더만 플러그인 경로 밖으로 옮겨 보관하세요. 이전 버전과의 호환을 위해 내부 이름과 폴더명을 유지했습니다.
 
-문제는 [이슈](https://github.com/SYNKY-Dev/ForgeType/issues)에 OBS 버전, 오디오 설정, 문제가 생긴 단계와 함께 남겨 주세요. **이슈는 공개됩니다.** 녹음, 키 입력 기록, 정답, 개인정보나 개인화 프로필을 첨부하지 마세요.
+문제는 [이슈](https://github.com/SYNKY-Dev/TypeForge/issues)에 OBS 버전, 오디오 설정, 문제가 생긴 단계와 함께 남겨 주세요. **이슈는 공개됩니다.** 녹음, 키 입력 기록, 정답, 개인정보나 개인화 프로필을 첨부하지 마세요.
 
 ## 개발 및 라이선스
 
@@ -51,4 +51,4 @@ Visual Studio의 C++ 빌드 도구와 Windows SDK, 기본 경로의 OBS Studio 3
 python ./tools/package.py ./build ./dist
 ```
 
-ForgeType은 [GPL-2.0-or-later](LICENSE)로 배포합니다. [KeyVeil](https://github.com/lquewip/KeyVeil)에서 수정한 코드의 [MIT 고지](licenses/KeyVeil-MIT.txt), [기본 음원 출처와 CC0 조건](licenses/SOUNDS.txt), [RNNoise의 BSD 고지](licenses/RNNoise-LICENSE.txt)를 함께 제공합니다. 가공한 FSD50K 메타데이터의 CC BY 4.0 출처와 개별 음원 정보는 [학습 문서](src/TRAINING.md)와 [음원 목록](src/sources.csv)에 있습니다.
+TypeForge는 [GPL-2.0-or-later](LICENSE)로 배포합니다. [KeyVeil](https://github.com/lquewip/KeyVeil)에서 수정한 코드의 [MIT 고지](licenses/KeyVeil-MIT.txt), [기본 음원 출처와 CC0 조건](licenses/SOUNDS.txt), [RNNoise의 BSD 고지](licenses/RNNoise-LICENSE.txt)를 함께 제공합니다. 가공한 FSD50K 메타데이터의 CC BY 4.0 출처와 개별 음원 정보는 [학습 문서](src/TRAINING.md)와 [음원 목록](src/sources.csv)에 있습니다.

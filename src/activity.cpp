@@ -41,9 +41,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR args,int) {
     WNDCLASSW wc{};
     wc.hInstance=instance;
     wc.lpfnWndProc=dispatch;
-    wc.lpszClassName=L"TypingPrivacyActivity0140B1";
+    wc.lpszClassName=L"TypingPrivacyActivity0140B2";
     if (!RegisterClassW(&wc)) return 4;
-    HWND win=CreateWindowW(wc.lpszClassName,L"ForgeType",0,0,0,0,0,HWND_MESSAGE,
+    HWND win=CreateWindowW(wc.lpszClassName,L"TypeForge",0,0,0,0,0,HWND_MESSAGE,
                            nullptr,instance,nullptr);
     if (!win || !SetTimer(win,1,50,nullptr)) return 5;
     MSG msg{};

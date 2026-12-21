@@ -11,7 +11,7 @@
 #include "timing_option.hpp"
 
 OBS_DECLARE_MODULE()
-const char *obs_module_name(void) { return "ForgeType 0.14.0 Beta 1"; }
+const char *obs_module_name(void) { return "TypeForge 0.14.0 Beta 2"; }
 const char *obs_module_description(void) {
     return "On-device personalized click suppression and synthesized typing overlays.";
 }
@@ -24,7 +24,7 @@ Mode selected(obs_data_t *d) {
     return Mode::Silent;
 }
 bool ko() { return std::strncmp(obs_get_locale(), "ko", 2) == 0; }
-const char *name(void *) { return ko() ? "ForgeType (베타)" : "ForgeType (Beta)"; }
+const char *name(void *) { return ko() ? "TypeForge (베타)" : "TypeForge (Beta)"; }
 struct Filter {
     typing::Engine engine;
     typing::timing::Session<presence::Link> link;
@@ -133,7 +133,7 @@ bool recommended(obs_properties_t *,obs_property_t *,void *data) {
 }
 bool openWizard(obs_properties_t *, obs_property_t *, void *) {
     if (!presence::wizard())
-        MessageBoxW(nullptr,L"키보드 등록 도구를 열 수 없습니다. 설치 파일을 확인하세요.",L"ForgeType",MB_ICONWARNING);
+        MessageBoxW(nullptr,L"키보드 등록 도구를 열 수 없습니다. 설치 파일을 확인하세요.",L"TypeForge",MB_ICONWARNING);
     return true;
 }
 bool restoreKeyboard(obs_properties_t *, obs_property_t *, void *data) {
@@ -151,7 +151,7 @@ bool toggleActivity(obs_properties_t *, obs_property_t *, void *data) {
     if(!typing::timing::remember(on)) {
         MessageBoxW(nullptr,on ? L"설정을 저장할 수 없어 연동을 켜지 않았습니다. Windows 계정의 저장 공간을 확인하세요." :
             L"지금은 연동을 껐습니다. 저장에 실패해 다시 실행하면 켜질 수 있습니다. 저장 공간을 확인하세요.",
-            L"ForgeType",MB_OK|MB_ICONWARNING);
+            L"TypeForge",MB_OK|MB_ICONWARNING);
     }
     f.refresh = true;
     return true;
@@ -233,6 +233,33 @@ void addCalibration(obs_properties_t *p, Filter *f) {
         obs_properties_add_text(p, "legacy", text, OBS_TEXT_INFO);
     }
     obs_properties_add_button2(p, "forget", ko() ? "실시간 보정과 이전 설정 음색 초기화 · 등록 음색 유지" : "Clear live profiles and legacy tone, keep registration", forget, f);
+}
+// OBS stores filter labels in the scene collection separately from the type name.
+// Only migrate previous default labels. Leave each user's own labels untouched.
+void loadLabel(void *data, obs_data_t *) {
+    auto *source = static_cast<Filter *>(data)->source;
+    const char *label = obs_source_get_name(source);
+    if (!label) return;
+    const char *replacement = nullptr;
+    if (!std::strcmp(label, "ForgeType") || !std::strcmp(label, "타건음 보호") ||
+        !std::strcmp(label, "Typing Privacy")) {
+        replacement = "TypeForge";
+    } else if (!std::strcmp(label, "ForgeType (베타)") || !std::strcmp(label, "ForgeType (Beta)") ||
+               !std::strcmp(label, "타건음 보호 (베타)") || !std::strcmp(label, "Typing Privacy (Beta)")) {
+        replacement = name(nullptr);
+    } else {
+        return;
+    }
+    auto *parent = obs_filter_get_parent(source);
+    std::string next = replacement;
+    if (parent) {
+        unsigned suffix = 2;
+        while (auto *used = obs_source_get_filter_by_name(parent, next.c_str())) {
+            obs_source_release(used);
+            next = std::string(replacement) + " " + std::to_string(suffix++);
+        }
+    }
+    obs_source_set_name(source, next.c_str());
 }
 void *create(obs_data_t *d, obs_source_t *source) {
     auto *a = obs_get_audio();
@@ -336,8 +363,8 @@ obs_properties_t *properties(void *data) {
     obs_properties_add_int_slider(p, "level", ko() ? "타건음 최대 레벨 (dBFS)" : "Keystroke peak (dBFS)", -54,-12,1);
     obs_properties_add_int_slider(p, "pace", ko() ? "연타 속도 (직접 연동 시 제외)" : "Burst speed (keys/s, except direct)", 3,9,1);
     obs_properties_add_text(p, "note", ko() ?
-        "0.14.0 Beta 1 · E는 자동 보정을 켜고 학습해야 타건음을 줄입니다. C와 D는 원음을 유지합니다. 직접 연동을 권장합니다. 비밀 입력 전 전체 음소거를 켜세요."
-        : "0.14.0 Beta 1 · E requires auto-match and training. Direct timing recommended. C/D retain mic audio. Use Mute all before typing secrets.", OBS_TEXT_INFO);
+        "0.14.0 Beta 2 · E는 자동 보정을 켜고 학습해야 타건음을 줄입니다. C와 D는 원음을 유지합니다. 직접 연동을 권장합니다. 비밀 입력 전 전체 음소거를 켜세요."
+        : "0.14.0 Beta 2 · E requires auto-match and training. Direct timing recommended. C/D retain mic audio. Use Mute all before typing secrets.", OBS_TEXT_INFO);
     return p;
 }
 obs_audio_data *process(void *data, obs_audio_data *audio) {
@@ -412,6 +439,7 @@ bool obs_module_load(void) {
     info.output_flags = OBS_SOURCE_AUDIO;
     info.get_name = name;
     info.create = create;
+    info.load = loadLabel;
     info.destroy = [](void *data) {
         auto *f = static_cast<Filter *>(data);
         signal_handler_disconnect(obs_source_get_signal_handler(f->source), "enable", onEnable, f);

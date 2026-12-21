@@ -41,7 +41,7 @@ static timbre::Keyboard fixture(int offset=0) {
 static void registrationTests() {
     using namespace profiles;
     using timbre::Keyboard;
-    presence::Handle file(CreateFileW(L"ForgeType-Keyboard-0140B1.exe",GENERIC_READ,FILE_SHARE_READ,
+    presence::Handle file(CreateFileW(L"TypeForge-Keyboard-0140B2.exe",GENERIC_READ,FILE_SHARE_READ,
                                       nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
     assert(presence::verified(file.value,keyboardSHA));
     auto k=fixture(15);
@@ -182,6 +182,32 @@ static void integration() {
     input.destroy = [](void *) {};
     obs_register_source(&input);
     auto *mic = obs_source_create_private(input.id, "Test", nullptr);
+    assert(!std::strcmp(obs_source_get_display_name("typing_privacy"), "TypeForge (베타)"));
+    {
+        auto *labelTest = obs_source_create_private(input.id, "Saved scene", nullptr);
+        auto *defaults = obs_source_create_private("typing_privacy", "ForgeType", nullptr);
+        auto *manual = obs_source_create_private("typing_privacy", "ForgeType (Beta)", nullptr);
+        auto *custom = obs_source_create_private("typing_privacy", "My mic / live", nullptr);
+        assert(labelTest && defaults && manual && custom);
+        obs_source_set_enabled(defaults, false);
+        obs_source_filter_add(labelTest, defaults);
+        obs_source_filter_add(labelTest, manual);
+        obs_source_filter_add(labelTest, custom);
+        obs_source_load2(labelTest);
+        assert(!std::strcmp(obs_source_get_name(defaults), "TypeForge") && !obs_source_enabled(defaults));
+        assert(!std::strcmp(obs_source_get_name(manual), "TypeForge (베타)"));
+        assert(!std::strcmp(obs_source_get_name(custom), "My mic / live"));
+        obs_source_set_name(manual, "ForgeType");
+        obs_source_load2(labelTest);
+        obs_source_load2(labelTest);
+        assert(!std::strcmp(obs_source_get_name(manual), "TypeForge 2"));
+        for (auto *item : {defaults, manual, custom}) {
+            obs_source_filter_remove(labelTest, item);
+            obs_source_release(item);
+        }
+        obs_source_release(labelTest);
+        std::puts("TypeForge default label migration, custom labels, disabled state and collisions OK");
+    }
     auto *filter = obs_source_create_private("typing_privacy", "Test filter", nullptr);
     assert(mic && filter && obs_source_get_type(filter) == OBS_SOURCE_TYPE_FILTER);
     auto *props = obs_source_properties(filter);
@@ -448,8 +474,8 @@ static void integration() {
         return -1;
     };
     assert(quick::attach(picked)==quick::Result::Added);
-    assert(!obs_source_get_filter_by_name(one,"ForgeType"));
-    auto *sel=obs_source_get_filter_by_name(two,"ForgeType");assert(sel);
+    assert(!obs_source_get_filter_by_name(one,"TypeForge"));
+    auto *sel=obs_source_get_filter_by_name(two,"TypeForge");assert(sel);
     auto *older=obs_data_create();obs_data_set_bool(older,"mute",true);
     obs_data_set_int(older,"mode",int(Mode::Silent));obs_data_set_bool(older,"adaptive",false);
     obs_data_set_int(older,"output_mix",1);obs_source_update(sel,older);obs_data_release(older);
@@ -466,7 +492,7 @@ static void integration() {
     obs_source_release(two);
     assert(quick::attach() == quick::Result::Added);
     assert(quick::attach() == quick::Result::Existing);
-    auto *quickFilter = obs_source_get_filter_by_name(one,"ForgeType");
+    auto *quickFilter = obs_source_get_filter_by_name(one,"TypeForge");
     assert(quickFilter);
     obs_source_set_enabled(quickFilter,false);
     assert(quick::attach() == quick::Result::Disabled);

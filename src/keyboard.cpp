@@ -14,7 +14,7 @@
 using namespace typing;
 using namespace audio_io;
 namespace {
-constexpr wchar_t title[]=L"ForgeType 0.14.0 Beta 1  |  방송 전 개인화";
+constexpr wchar_t title[]=L"TypeForge 0.14.0 Beta 2  |  방송 전 개인화";
 constexpr wchar_t prompt[]=L"오늘 방송은 평소보다 조금 일찍 시작하려고 해요. 다들 저녁은 드셨나요?\r\n"
     L"친구들과 재미있는 게임을 한 뒤에 채팅을 읽어 볼게요. 내일은 7시 30분에 만나요!";
 struct Capture {
@@ -282,7 +282,7 @@ struct Window {
             }
             PlaySoundW(nullptr,nullptr,0);
             outcome=candidate.tones==12?10:11;
-            if(!guided)MessageBoxW(win,L"이 PC에 저장했습니다. OBS의 ForgeType 필터에서 ‘저장한 개인화 AI 적용 중’을 확인하세요.",title,MB_OK);
+            if(!guided)MessageBoxW(win,L"이 PC에 저장했습니다. OBS의 TypeForge 필터에서 ‘저장한 개인화 AI 적용 중’을 확인하세요.",title,MB_OK);
             DestroyWindow(win);
             return;
         }
@@ -344,7 +344,7 @@ int show(HINSTANCE instance, bool test) {
     InitCommonControlsEx(&controls);
     WNDCLASSW wc{};
     wc.hInstance=instance;
-    wc.lpszClassName=L"TypingPrivacyKeyboard0140B1";
+    wc.lpszClassName=L"TypingPrivacyKeyboard0140B2";
     wc.hCursor=LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));
     wc.hbrBackground=ui.paper;
     wc.lpfnWndProc=window;
@@ -374,9 +374,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR args,int) {
     bool test=wcscmp(args,L"--self-test")==0;
     guided=wcscmp(args,L"--guided")==0;
     if(*args && !test && !guided) return 4;
-    HANDLE mutex=test?nullptr:CreateMutexW(nullptr,FALSE,L"Local\\TypingPrivacyKeyboard0140B1");
+    HANDLE mutex=test?nullptr:CreateMutexW(nullptr,FALSE,L"Local\\TypingPrivacyKeyboard0140B2");
     if(!test && (!mutex || GetLastError()==ERROR_ALREADY_EXISTS)) {
-        if(auto w=FindWindowW(L"TypingPrivacyKeyboard0140B1",nullptr)) {
+        if(auto w=FindWindowW(L"TypingPrivacyKeyboard0140B2",nullptr)) {
             ShowWindow(w,SW_RESTORE);
             SetForegroundWindow(w);
         }

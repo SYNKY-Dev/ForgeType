@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>ForgeType · OBS에서 시작하기</title>
+<title>TypeForge · OBS에서 시작하기</title>
 <style>
 *{box-sizing:border-box} body{margin:0;background:#f6f8f7;color:#173234;font:16px/1.68 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}header{background:#132f32;color:white}main,header>div{max-width:1090px;margin:auto;padding:0 26px}header>div,.brand,nav,.row{display:flex;align-items:center}header>div{justify-content:space-between;min-height:66px}.brand{gap:13px;font-weight:700;letter-spacing:-.035em}.version{color:#9aeacb;font:700 13px/1.6 system-ui;letter-spacing:.04em}h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.052em;line-height:1.35}h1{font-size:clamp(29px,4vw,44px);margin:42px 0 12px}h2{font-size:26px;margin:34px 0 16px}h3{font-size:25px;margin:7px 0 17px}.sub,small{color:#466263}.sub{font-size:17px}.notice{margin-top:17px;background:#fdf1da;font-size:15px;color:#64451c;padding:12px 17px;border-radius:10px}nav{gap:6px;margin:32px 0 12px;align-items:stretch}button,input,select,textarea{font:inherit}button{border:0;color:#fff;background:#00695d;font-weight:700;padding:11px 21px;border-radius:9px;cursor:pointer;line-height:1.5}button:hover{background:#005247}button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ec951c;outline-offset:3px}nav button{flex:1;color:#365655;background:#e6eeec;display:flex;align-items:center;gap:9px;justify-content:center}nav button:hover{background:#d6e5e1}nav button[aria-pressed=true]{background:#00695d;color:white}nav b{display:inline-grid;place-items:center;border-radius:50%;width:24px;height:24px;flex-shrink:0;font:600 14px system-ui;border:1px solid currentColor}
 .card,details,.checklist{background:white;border:1px solid #d7e3e0;border-radius:16px}.card{padding:27px;display:grid;grid-template-columns:1fr 1.13fr;gap:28px;align-items:center}.card[hidden]{display:none}.stage{color:#007664;font-size:14px;font-weight:700}.shot{width:100%;height:auto;display:block;border-radius:9px;border:1px solid #d7e3e0}ol{padding:0 0 0 1.55em;margin:0 0 15px}li{padding-left:3px;margin-bottom:9px}li::marker{font-weight:bold;color:#00695d}.note{font-size:14px;color:#465d5c;margin:12px 0 17px;padding-left:13px;border-left:3px solid #90c9b9}.row{justify-content:space-between;gap:12px;flex-wrap:wrap}.row h2{margin:0}.row span{font-size:15px;color:#00695d;font-weight:bold}.checklist{margin-top:22px;padding:22px 27px}.checklist label{display:flex;gap:12px;margin:12px 0}.checklist input{width:19px;height:19px;flex-shrink:0;accent-color:#007664;margin:4px 0}.checklist p{margin-top:8px;color:#466263;font-size:14px}details{margin:10px 0;border-radius:10px;padding:14px 20px}details p{margin-top:12px}summary{cursor:pointer;font-weight:700}summary::marker{color:#007664}footer{margin:34px 0;padding-top:21px;border-top:1px solid #d7e3e0;color:#466263;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.grid label{font-size:14px;font-weight:bold}input[type=text],select,textarea{display:block;padding:10px;border:1px solid #9cb6b3;border-radius:6px;width:100%;margin-top:6px;background:white;color:#173234;font-size:16px;font-weight:400}textarea{resize:vertical}.wide{grid-column:1/-1}.grid+button{margin:14px 0}#msg{margin-left:8px;color:#007664}
 @media(max-width:805px){.card,.grid{grid-template-columns:1fr}.shot{max-width:570px;margin:auto}.card{gap:20px}h1{margin-top:28px}nav{margin-top:20px}main,header>div{padding:0 16px}.card,.checklist{padding:19px}.brand{gap:7px}.version{font-size:11px}nav button{padding:10px 3px;flex-direction:column;font-size:14px;gap:4px}h2,h3{font-size:22px}.sub{font-size:16px}.grid{gap:14px}}
 @media print{.card[hidden],.card{display:block;margin:1em 0;break-inside:avoid}.shot{max-width:350px}button,nav,#feedback{display:none}}
 </style>
-<header><div><div class="brand">ForgeType　/　OBS</div><div class="version">0.14.0　BETA 1</div></div></header>
+<header><div><div class="brand">TypeForge　/　OBS</div><div class="version">0.14.0　BETA 2</div></div></header>
 <main>
 <h1>방송 전, 내 키보드 소리 등록하기</h1>
 <p class="sub">마이크에서 타건음으로 판단한 부분을 줄이고 비슷한 가짜 타건음을 섞습니다. 학습은 내 PC에서 약 2분 걸립니다.</p>
 <p class="notice"><strong>시작 전 확인</strong>　Windows x64와 기본 폴더에 설치한 OBS Studio 32.2.2가 필요합니다. 방송과 녹화를 마치고 OBS를 종료하세요.</p>
 <nav aria-label="설치 단계"><button data-step="0" aria-pressed="true" aria-controls="one"><b>1</b> 설치</button><button data-step="1" aria-pressed="false" aria-controls="two"><b>2</b> 키보드 학습</button><button data-step="2" aria-pressed="false" aria-controls="three"><b>3</b> OBS 적용</button></nav>
 <section class="card" id="one"><div><span class="stage">01　플러그인 설치</span><h3>설치 파일 하나만 실행하세요</h3>
-<ol><li>ZIP을 받았다면 오른쪽 클릭 후 <b>압축 풀기</b>를 선택하세요.</li><li>풀린 폴더에서 <b>ForgeType-Setup-0.14.0-beta.1.exe</b>를 두 번 클릭하세요.</li><li><b>설치하고 다음으로</b>를 누르세요. Windows가 설치 권한을 물을 수 있습니다.</li></ol>
+<ol><li>ZIP을 받았다면 오른쪽 클릭 후 <b>압축 풀기</b>를 선택하세요.</li><li>풀린 폴더에서 <b>TypeForge-Setup-0.14.0-beta.2.exe</b>를 두 번 클릭하세요.</li><li><b>설치하고 다음으로</b>를 누르세요. Windows가 설치 권한을 물을 수 있습니다.</li></ol>
 <p class="note">아직 코드 서명이 없는 시험판입니다. 출처를 확인할 수 없거나 보안 경고가 뜨면 설치를 중단하고 공식 배포 페이지에서 파일을 확인하세요. 이 안내서는 설치를 실행하지 않습니다.</p>
 <button data-next="1">다음 단계 보기　→</button></div>
 <img class="shot" alt="설치기 첫 화면. 오른쪽 아래에 설치하고 다음으로 버튼이 있습니다." width="654" height="530" src="@@IMG0@@"></section>
@@ -25,7 +25,7 @@
 <button data-next="2">다음 단계 보기　→</button></div>
 <img class="shot" alt="설치기 두 번째 화면. 오른쪽 아래의 학습 창 열기를 선택하세요." width="654" height="530" src="@@IMG1@@"></section>
 <section class="card" id="three" hidden><div><span class="stage">03　마이크에 적용</span><h3>키를 누를 때 바로 반응하게 하려면</h3>
-<ol><li><b>입력 시각 직접 연동을 켜고 이 PC에서 기억하기</b>에 한 번 체크하세요. 처음에는 꺼져 있으며, 체크하지 않으면 소리로 감지합니다.</li><li><b>설정 저장하고 OBS 열기</b>를 누르세요. 마이크 입력 하나면 자동 적용됩니다. 여러 개면 방송에 쓰는 마이크 이름을 선택하세요.</li><li>OBS 오디오 믹서에서 <b>마이크 → 필터 → ForgeType</b>을 열어 학습과 연동 상태를 확인하세요.</li></ol>
+<ol><li><b>입력 시각 직접 연동을 켜고 이 PC에서 기억하기</b>에 한 번 체크하세요. 처음에는 꺼져 있으며, 체크하지 않으면 소리로 감지합니다.</li><li><b>설정 저장하고 OBS 열기</b>를 누르세요. 마이크 입력 하나면 자동 적용됩니다. 여러 개면 방송에 쓰는 마이크 이름을 선택하세요.</li><li>OBS 오디오 믹서에서 <b>마이크 → 필터 → TypeForge</b>를 열어 학습과 연동 상태를 확인하세요.</li></ol>
 <p class="note">이 PC의 같은 Windows 계정에서 선택을 기억합니다. 자동 모드에서는 다른 앱에서 누른 키에도 반응하며, 필터에서 언제든 끌 수 있습니다.</p>
 <button id="jump">녹화로 확인하기　↓</button></div>
 <img class="shot" alt="설치기 마지막 화면. 가운데에 연동 선택 상자가 있고 오른쪽 아래에 설정 저장하고 OBS 열기 버튼이 있습니다." width="654" height="530" src="@@IMG2@@"></section>
@@ -39,7 +39,7 @@
 <p>Windows 설정에서 마이크에 대한 데스크톱 앱의 접근을 허용했는지, 고른 마이크가 음소거 상태인지 확인하세요. 입력 막대가 움직이는데도 입력 횟수가 그대로라면 학습 창의 빈 곳을 한 번 클릭하세요. 예문을 틀려도 괜찮습니다.</p>
 <p>마이크와 OBS는 같은 오디오 형식으로 맞춰 주세요. 48 kHz 모노 또는 스테레오를 권장하며 44.1 kHz도 지원합니다. 형식을 바꾼 뒤에는 OBS를 다시 시작하고 재등록하세요.</p></details>
 <details><summary>OBS에 필터가 안 보이거나 예전 설정으로 나와요</summary>
-<p>녹화와 방송, 리플레이 버퍼를 끄세요. OBS의 설정 → 오디오에서 방송용 마이크를 지정하고 <b>도구 → ForgeType · 마이크에 적용</b>을 누르세요. 자동 적용은 처음 한 번만 시도합니다. KeyVeil과 이 필터를 같은 마이크에 겹쳐 사용하지 마세요.</p>
+<p>녹화와 방송, 리플레이 버퍼를 끄세요. OBS의 설정 → 오디오에서 방송용 마이크를 지정하고 <b>도구 → TypeForge · 마이크에 적용</b>을 누르세요. 자동 적용은 처음 한 번만 시도합니다. KeyVeil과 이 필터를 같은 마이크에 겹쳐 사용하지 마세요.</p>
 <p>기존 설정은 유지됩니다. 이전 사용자는 필터가 켜져 있는지 확인하고 <b>권장 설정 적용</b>을 누르세요. 자동 모드와 개인화 AI, 타자 사이 추가 위장음이 켜집니다. 음소거와 직접 연동 선택은 그대로 남습니다.</p></details>
 <details><summary>위장음이 너무 크거나 말하는 소리가 달라졌어요</summary>
 <p>필터의 <b>위장음만 조절</b>을 조금씩 낮춰 보세요. 타자 사이 위장음도 끌 수 있습니다. 다른 소음 억제 필터나 게이트가 겹치면 녹화 결과가 달라집니다. 여전히 목소리가 작아지면 마이크 처리 방식에서 <b>D · 원음 유지</b>를 비교해 보세요. D는 실제 타건음도 그대로 남깁니다.</p></details>
@@ -58,7 +58,7 @@
 <label>직접 연동<select id="link"><option>선택 안 함</option><option>켜짐 유지</option><option>꺼짐 유지</option><option>재시작 후 바뀜</option><option>연결 실패</option></select></label>
 <label class="wide">들린 소리나 불편했던 점<textarea id="feedbackText" maxlength="1600" rows="3" placeholder="예) 말하면서 연타할 때 목소리가 작아졌어요."></textarea></label></div>
 <button id="export">의견 파일 저장</button><small role="status" id="msg"></small></details>
-<footer>ForgeType 0.14.0 Beta 1　·　OBS용 공개 베타 안내서　·　인터넷 연결 없이 열 수 있습니다.</footer>
+<footer>TypeForge 0.14.0 Beta 2　·　OBS용 공개 베타 안내서　·　인터넷 연결 없이 열 수 있습니다.</footer>
 </main>
 <script>
 const id=s=>document.getElementById(s),tabs=Array.from(document.querySelectorAll("nav button")),cards=Array.from(document.querySelectorAll(".card"));
@@ -67,5 +67,5 @@ tabs.forEach((el,i)=>el.onclick=()=>showStep(i));
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{showStep(+b.dataset.next);document.querySelector('nav').scrollIntoView({block:'start'})});
 id("jump").onclick=()=>{id("check").focus();id("check").scrollIntoView({block:'start'})};
 id("check").onchange=()=>{const n=document.querySelectorAll('#check input:checked').length;id('counter').textContent=n+' / 3 확인'+(n===3?' · 점검 완료':'')};
-id("export").onclick=()=>{const rows=["ForgeType 0.14.0 Beta 1 · OBS",...Array.from(document.querySelectorAll('#feedback input,#feedback select,#feedback textarea'),el=>el.parentNode.firstChild.nodeValue+"　"+(el.value.trim()||'미기입'))];const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download="ForgeType-Beta1-feedback.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);id("msg").textContent="브라우저 다운로드를 확인하세요."};
+id("export").onclick=()=>{const rows=["TypeForge 0.14.0 Beta 2 · OBS",...Array.from(document.querySelectorAll('#feedback input,#feedback select,#feedback textarea'),el=>el.parentNode.firstChild.nodeValue+"　"+(el.value.trim()||'미기입'))];const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download="TypeForge-Beta2-feedback.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);id("msg").textContent="브라우저 다운로드를 확인하세요."};
 </script></html>

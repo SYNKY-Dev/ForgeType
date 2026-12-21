@@ -7,9 +7,9 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.14.0-beta.1"
-INSTALLER = f"ForgeType-Setup-{VERSION}.exe"
-ARCHIVE = f"ForgeType-OBS-{VERSION}.zip"
+VERSION = "0.14.0-beta.2"
+INSTALLER = f"TypeForge-Setup-{VERSION}.exe"
+ARCHIVE = f"TypeForge-OBS-{VERSION}.zip"
 NOTICES = ("COPYING.txt", "KeyVeil-MIT.txt", "RNNoise-LICENSE.txt", "SOUNDS.txt")
 
 
@@ -43,11 +43,11 @@ def package(build, out):
     check(hashes[INSTALLER] == digest(exe), "Unexpected installer hash")
     check((pkg / "SHA256.txt").read_text(encoding="utf-8-sig").strip() == digest(dll),
           "Unexpected DLL hash")
-    notice = f"""ForgeType 0.14.0 Beta 1  |  Windows x64 · OBS Studio 32.2.2
+    notice = f"""TypeForge 0.14.0 Beta 2  |  Windows x64 · OBS Studio 32.2.2
 
 압축을 풀고 시작하기.html의 안내에 따라 {INSTALLER}를 실행하세요.
 코드 서명이 없는 공개 베타입니다. 실제 타건음과 입력 간격이 남거나 목소리가 변할 수 있습니다.
-공식 배포처  https://github.com/SYNKY-Dev/ForgeType/releases
+공식 배포처  https://github.com/SYNKY-Dev/TypeForge/releases
 
 설치기, 플러그인과 개인화 학습 도구에는 GPL-2.0-or-later를 적용합니다.
 COPYING.txt와 KeyVeil의 MIT 고지, 음원 출처, RNNoise의 BSD 고지를 함께 배포합니다.
